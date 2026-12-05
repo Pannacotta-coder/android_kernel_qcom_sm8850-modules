@@ -27,5 +27,12 @@ def define_cliffs():
             "CONFIG_QCOM_SI_CORE",
             "CONFIG_QSEECOM_COMPAT",
             "CONFIG_QCOM_SI_CORE_TEST",
+            # tmecom-intf is a stub without CONFIG_MSM_TMECOM_QMP, and the
+            # 6.12 tz_log time-consolidation path is compiled out without
+            # CONFIG_TZLOG_TIME_CONSOLIDATE.  Keep these two in sync with
+            # hamoa_la (CONFIG_MSM_QMP=m already comes from the cliffs
+            # defconfig).
+            "CONFIG_MSM_TMECOM_QMP",
+            "CONFIG_TZLOG_TIME_CONSOLIDATE",
         ],
     )
