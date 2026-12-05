@@ -1,6 +1,7 @@
 targets = [
     # keep sorted
     "canoe",
+    "cliffs",
     "hamoa",
     "hamoa_la",
     "gen3auto",

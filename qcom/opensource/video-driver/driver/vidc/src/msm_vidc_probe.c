@@ -673,10 +673,17 @@ static int msm_vidc_component_master_bind(struct device *dev)
 		goto queues_deinit;
 	}
 
-	rc = msm_vidc_core_init(core);
-	if (rc) {
-		d_vpr_e("%s: sys init failed\n", __func__);
-		goto queues_deinit;
+	/*
+	 * ctwo (Motorola): on cliffs the core (firmware load + sys init) is
+	 * brought up on the first open instead of at bind, as on msm-6.1.
+	 * msm_vidc_open() already calls msm_vidc_core_init().
+	 */
+	if (!of_device_is_compatible(dev->of_node, "qcom,cliffs-vidc")) {
+		rc = msm_vidc_core_init(core);
+		if (rc) {
+			d_vpr_e("%s: sys init failed\n", __func__);
+			goto queues_deinit;
+		}
 	}
 
 	pr_info("boot_kpi: video driver ready\n");

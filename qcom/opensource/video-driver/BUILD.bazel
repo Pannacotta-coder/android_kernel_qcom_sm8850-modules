@@ -105,8 +105,15 @@ ddk_headers(
     name = "pineapple_headers",
     hdrs = glob([
       "driver/platform/pineapple/inc/*.h",
+      "driver/platform/cliffs/inc/*.h",
     ]),
-    includes = ["driver/platform/pineapple/inc"]
+    includes = ["driver/platform/pineapple/inc", "driver/platform/cliffs/inc"]
+)
+
+# cliffs (SM8635) is built inside the pineapple platform code, as on msm-6.1.
+ddk_headers(
+    name = "cliffs_headers",
+    hdrs = [":pineapple_headers"],
 )
 
 ddk_headers(
