@@ -25,6 +25,9 @@ define_modules("chora", "perf")
 define_modules("malabar", "consolidate")
 define_modules("malabar", "perf")
 
+define_modules("cliffs", "consolidate")
+define_modules("cliffs", "perf")
+
 
 define_modules("shikra", "consolidate")
 define_modules("shikra", "perf")
