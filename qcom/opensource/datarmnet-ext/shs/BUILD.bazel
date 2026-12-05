@@ -3,6 +3,9 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_headers", "ddk_module")
 
 define_shs("sun", "consolidate")
 define_shs("sun", "perf")
+
+define_shs("cliffs", "consolidate")
+define_shs("cliffs", "perf")
 define_shs("canoe", "consolidate")
 define_shs("canoe", "perf")
 define_shs("vienna", "consolidate")

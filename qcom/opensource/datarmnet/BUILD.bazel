@@ -6,6 +6,11 @@ define_rmnet_core_module("sun", "consolidate")
 define_rmnet_ctl_module("sun", "perf")
 define_rmnet_core_module("sun", "perf")
 
+define_rmnet_ctl_module("cliffs", "consolidate")
+define_rmnet_core_module("cliffs", "consolidate")
+define_rmnet_ctl_module("cliffs", "perf")
+define_rmnet_core_module("cliffs", "perf")
+
 define_rmnet_ctl_module("canoe", "consolidate")
 define_rmnet_core_module("canoe", "consolidate")
 define_rmnet_ctl_module("canoe", "perf")

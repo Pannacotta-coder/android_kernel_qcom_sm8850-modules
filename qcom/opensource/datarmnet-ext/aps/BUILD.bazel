@@ -4,6 +4,9 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_headers", "ddk_module")
 define_aps("sun", "consolidate")
 define_aps("sun", "perf")
 
+define_aps("cliffs", "consolidate")
+define_aps("cliffs", "perf")
+
 define_aps("canoe", "consolidate")
 define_aps("canoe", "perf")
 

@@ -4,6 +4,9 @@ load("//build/kernel/kleaf:kernel.bzl",  "ddk_headers", "ddk_module")
 define_perf("sun", "consolidate")
 define_perf("sun", "perf")
 
+define_perf("cliffs", "consolidate")
+define_perf("cliffs", "perf")
+
 define_perf("canoe", "consolidate")
 define_perf("canoe", "perf")
 

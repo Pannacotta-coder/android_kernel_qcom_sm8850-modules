@@ -28,6 +28,11 @@ def define_rmnet_ctl_module(target, variant):
                     "core/rmnet_ctl_client.c",
                 ],
             },
+            "CONFIG_ARCH_PINEAPPLE": {
+                True: [
+                    "core/rmnet_ctl_client.c",
+                ],
+            },
             "CONFIG_ARCH_CANOE": {
                 True: [
                     "core/rmnet_ctl_client.c",

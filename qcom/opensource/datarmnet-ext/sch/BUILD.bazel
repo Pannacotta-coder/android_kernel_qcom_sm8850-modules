@@ -4,6 +4,9 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 define_sch("sun", "consolidate")
 define_sch("sun", "perf")
 
+define_sch("cliffs", "consolidate")
+define_sch("cliffs", "perf")
+
 define_sch("canoe", "consolidate")
 define_sch("canoe", "perf")
 

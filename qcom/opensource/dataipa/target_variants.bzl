@@ -3,6 +3,7 @@ targets = [
     "bengal",
     "canoe",
     "chora",
+    "cliffs",
     "diwali",
     "gen3auto",
     "lahaina",

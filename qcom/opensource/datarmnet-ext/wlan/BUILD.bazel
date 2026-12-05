@@ -4,6 +4,9 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_headers", "ddk_module")
 define_wlan("sun", "consolidate")
 define_wlan("sun", "perf")
 
+define_wlan("cliffs", "consolidate")
+define_wlan("cliffs", "perf")
+
 define_wlan("canoe", "consolidate")
 define_wlan("canoe", "perf")
 

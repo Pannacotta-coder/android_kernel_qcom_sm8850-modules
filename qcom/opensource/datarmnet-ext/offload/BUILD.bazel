@@ -4,6 +4,9 @@ load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 define_offload("sun", "consolidate")
 define_offload("sun", "perf")
 
+define_offload("cliffs", "consolidate")
+define_offload("cliffs", "perf")
+
 define_offload("canoe", "consolidate")
 define_offload("canoe", "perf")
 
