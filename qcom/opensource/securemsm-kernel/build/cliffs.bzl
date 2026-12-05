@@ -21,6 +21,10 @@ def define_cliffs():
         ],
         extra_options = [
             "CONFIG_QCOM_SMCINVOKE",
+            # same si_core implementation that sun/canoe use in 6.12: the
+            # smcinvoke compat path would need qseecom exports that this
+            # tree builds with CONFIG_QSEECOM undefined
+            "CONFIG_QCOM_SI_CORE",
             "CONFIG_QSEECOM_COMPAT",
             "CONFIG_QCOM_SI_CORE_TEST",
         ],
