@@ -39,7 +39,14 @@ def define_cliffs():
             "wcd938x_dlkm",
             "wcd938x_slave_dlkm",
             "wcd939x_dlkm",
-            "wcd939x_slave_dlkm"
+            "wcd939x_slave_dlkm",
+            # machine_dlkm lists these as deps unconditionally
+            "wcd937x_dlkm",
+            "wcd937x_slave_dlkm",
+            "wcd9378_dlkm",
+            "wcd9378_slave_dlkm",
+            # dep of the wcd9378 codec
+            "sdca_registers_dlkm"
         ],
         config_options = [
             "CONFIG_SND_SOC_PINEAPPLE",
