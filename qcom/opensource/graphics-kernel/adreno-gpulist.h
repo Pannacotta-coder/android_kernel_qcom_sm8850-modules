@@ -2782,14 +2782,34 @@ static const struct adreno_gen7_core adreno_gpu_core_gen7_14_0 = {
 
 extern const struct gen7_snapshot_block_list gen7_11_0_snapshot_block_list;
 
+/*
+ * GBIF programming of the Adreno 735 (cliffs / SM8635). These are the values
+ * of gen7_2_0_gbif_regs in the msm-6.1 tree that shipped on ctwo; the 6.12
+ * gen7_2_0_gbif_cx_regs table programs a different gen7 part (0x71e20 vs
+ * 0x71620 in the QSB sides, and it drops the RBBM GBIF QOS control).
+ */
+static const struct kgsl_regmap_list gen7_11_0_gbif_regs[] = {
+	{ GEN7_GBIF_QSB_SIDE0, 0x00071620 },
+	{ GEN7_GBIF_QSB_SIDE1, 0x00071620 },
+	{ GEN7_GBIF_QSB_SIDE2, 0x00071620 },
+	{ GEN7_GBIF_QSB_SIDE3, 0x00071620 },
+	{ GEN7_RBBM_GBIF_CLIENT_QOS_CNTL, 0x2120212 },
+	{ GEN7_GMU_CX_MRC_GBIF_QOS_CTRL, 0x33 },
+};
+
 static const struct adreno_gen7_core adreno_gpu_core_gen7_11_0 = {
 	.base = {
 		DEFINE_ADRENO_REV(ADRENO_REV_GEN7_11_0,
 				  UINT_MAX, UINT_MAX, UINT_MAX, ANY_ID),
 		.compatible = "qcom,adreno-gpu-gen7-11-0",
+		/*
+		 * cliffs (SM8635) keeps BCL and ACD, as in msm-6.1, and does not
+		 * set GMU_AB: the 6.12 entry was written for another gen7-11
+		 * part.
+		 */
 		.features = ADRENO_APRIV | ADRENO_IOCOHERENT | ADRENO_CONTENT_PROTECTION |
 			ADRENO_IFPC | ADRENO_PREEMPTION | ADRENO_L3_VOTE |
-			ADRENO_DMS | ADRENO_GMU_AB,
+			ADRENO_DMS | ADRENO_BCL | ADRENO_ACD,
 		.gpudev = &adreno_gen7_hwsched_gpudev.base,
 		.perfcounters = &adreno_gen7_2_0_perfcounters,
 		.uche_gmem_alignment = SZ_16M,
@@ -2804,17 +2824,21 @@ static const struct adreno_gen7_core adreno_gpu_core_gen7_11_0 = {
 	.zap_name = "gen71100_zap.mbn",
 	.hwcg = gen7_2_0_hwcg_regs,
 	.hwcg_count = ARRAY_SIZE(gen7_2_0_hwcg_regs),
-	.ao_hwcg = gen7_9_0_ao_hwcg_regs,
-	.ao_hwcg_count = ARRAY_SIZE(gen7_9_0_ao_hwcg_regs),
-	.gbif = gen7_2_0_gbif_cx_regs,
-	.gbif_count = ARRAY_SIZE(gen7_2_0_gbif_cx_regs),
+	/* cliffs uses the gen7_2_0 AO table, not the gen7_9_0 one */
+	.ao_hwcg = gen7_2_0_ao_hwcg_regs,
+	.ao_hwcg_count = ARRAY_SIZE(gen7_2_0_ao_hwcg_regs),
+	.gbif = gen7_11_0_gbif_regs,
+	.gbif_count = ARRAY_SIZE(gen7_11_0_gbif_regs),
 	.hang_detect_cycles = 0xcfffff,
-	.protected_regs = gen7_2_0_protected_regs,
+	.protected_regs = gen7_0_0_protected_regs,
 	.highest_bank_bit = 16,
 	.gmu_hub_clk_freq = 200000000,
 	.gen7_snapshot_block_list = &gen7_11_0_snapshot_block_list,
+	.bcl_data = 1,
 	.preempt_level = 1,
+	.acv_perfmode_vote = BIT(2),
 	.fast_bus_hint = true,
+	.ctxt_record_size = (2196 * SZ_1K),
 };
 
 extern const struct gen7_snapshot_block_list gen7_15_0_snapshot_block_list;
