@@ -1050,7 +1050,8 @@ static int lpass_cdc_tx_macro_enable_dec(struct snd_soc_dapm_widget *w,
 	tx_fs_reg = LPASS_CDC_TX0_TX_PATH_CTL +
 			LPASS_CDC_TX_MACRO_TX_PATH_OFFSET * decimator;
 
-#ifndef CONFIG_BOLERO_VER_2P2
+/* ADPT/CFG2 registers are only defined for LPASS codec 2.85 */
+#ifdef CONFIG_BOLERO_VER_2P85
 	if( tx_priv->version >= LPASS_CDC_VERSION_2_8) {
 		adapt_ctrl = LPASS_TX_CDC_ADPT0_ADPT_CTRL +
 			LPASS_CDC_TX_MACRO_TX_PATH_OFFSET * decimator;

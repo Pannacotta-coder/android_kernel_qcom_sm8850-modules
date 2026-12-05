@@ -1391,6 +1391,13 @@ static const struct reg_default lpass_cdc_defaults[] = {
 #ifndef CONFIG_BOLERO_VER_2P2
 static bool is_applicable_2p8(int reg)
 {
+	/*
+	 * These registers only exist (and are only defined) on LPASS codec
+	 * 2.85 (canoe/chora). Without CONFIG_BOLERO_VER_2P85 (e.g. pineapple,
+	 * cliffs) there is nothing to match; the "> TX7_TX_PATH_SEC6" check at
+	 * the call sites still rejects the 2.8-only register range.
+	 */
+#ifdef CONFIG_BOLERO_VER_2P85
 	switch (reg) {
 	case LPASS_TX_TX_INP_MUX_ADC_MUX0_CFG2:
 	case LPASS_TX_TX_INP_MUX_ADC_MUX1_CFG2:
@@ -1410,6 +1417,7 @@ static bool is_applicable_2p8(int reg)
 	case LPASS_CDC_TX7_TX_PATH_CFG2:
 		return true;
 	}
+#endif
 	return false;
 }
 #endif
