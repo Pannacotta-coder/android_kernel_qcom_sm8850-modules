@@ -402,6 +402,7 @@ struct wsa884x_priv {
 	struct snd_soc_component_driver *driver;
 	int noise_gate_mode;
 	struct proc_dir_entry *wsa884x_proc_entry;
+	bool boost_voltage_11v;
 };
 
 #endif /* WSA884X_INTERNAL_H */
