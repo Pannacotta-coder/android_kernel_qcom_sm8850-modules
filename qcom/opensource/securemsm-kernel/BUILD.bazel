@@ -118,6 +118,7 @@ ddk_headers(
 )
 
 load(":build/pineapple.bzl", "define_pineapple")
+load(":build/cliffs.bzl", "define_cliffs")
 load(":build/blair.bzl", "define_blair")
 load(":build/sun.bzl", "define_sun")
 load(":build/sunvm.bzl", "define_sunvm")
@@ -146,6 +147,8 @@ load(":build/bengal-le.bzl", "define_bengal_le")
 load(":build/waipio.bzl", "define_waipio")
 
 define_pineapple()
+
+define_cliffs()
 define_blair()
 define_niobe()
 define_monaco()

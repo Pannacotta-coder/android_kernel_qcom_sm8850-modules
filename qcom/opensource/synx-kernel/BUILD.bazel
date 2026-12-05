@@ -26,6 +26,10 @@ load(":pineapple.bzl", "define_pineapple")
 
 define_pineapple()
 
+load(":cliffs.bzl", "define_cliffs")
+
+define_cliffs()
+
 load(":niobe.bzl", "define_niobe")
 
 define_niobe()

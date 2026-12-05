@@ -1,5 +1,6 @@
 targets = [
     # keep sorted
+    "cliffs",
     "art",
     "bengal",
     "canoe",

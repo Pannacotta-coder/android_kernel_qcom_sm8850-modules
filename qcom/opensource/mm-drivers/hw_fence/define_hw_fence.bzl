@@ -18,7 +18,7 @@ def _define_module(target, variant):
     ]
     kernel_build = soc_label("{}_base_kernel".format(tv))
 
-    if target in ["pineapple"]:
+    if target in ["pineapple", "cliffs"]:
         target_config = "defconfig"
     else:
         target_config = "{}_defconfig".format(target)
