@@ -27,6 +27,19 @@ project_configs = {
     "pineapple": dependency_config + [
         "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
     ],
+    # cliffs (SM8635): same camera hardware as pineapple, but no HW synx
+    # (cam_sync uses dma-fence) and CRM v1 (qcom,cam-crm) instead of crm-v2.
+    "cliffs": [
+        "CONFIG_INTERCONNECT_QCOM=y",
+        "CONFIG_MSM_MMRM=y",
+        "CONFIG_SPECTRA_USE_CLK_CRM_API=y",
+        "CONFIG_SPECTRA_DOMAIN_ID_SECURE_CAMERA=y",
+        "CONFIG_SPECTRA_SECURE_CAMERA_25=y",
+        "CONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL=y",
+        "CONFIG_MOT_SENSOR_PRE_POWERUP=y",
+        # The stock ctwo HAL is msm-6.1; keep the uapi layouts it expects.
+        "CONFIG_CAM_UAPI_COMPAT_6_1=y",
+    ],
     "sun": dependency_config + [
         "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
     ],
