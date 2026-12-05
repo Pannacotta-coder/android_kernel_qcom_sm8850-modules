@@ -17,6 +17,29 @@ def define_pineapple():
         ]
     )
 
+def define_cliffs():
+    # SM8635 (ctwo): same set as pineapple on msm-6.1 (kiwi BT over UART,
+    # BT/FM SLIMbus + SoundWire audio, RTC6226 FM). CONFIG_BT_HW_SECURE_DISABLE
+    # (on in 6.1) is left out: its ":smcinvoke_kernel_headers" dep does not
+    # resolve inside bt-kernel on 6.12, and no 6.12 target enables it.
+    define_bt_modules(
+        target = "cliffs",
+        modules = [
+            "btpower",
+            "bt_fm_slim",
+            "radio-i2c-rtc6226-qca",
+            "bt_fm_swr",
+            "btfmcodec",
+        ],
+        config_options = [
+            "CONFIG_MSM_BT_POWER",
+            "CONFIG_BTFM_SLIM",
+            "CONFIG_I2C_RTC6226_QCA",
+            "CONFIG_BTFM_SWR",
+            "CONFIG_BTFM_CODEC",
+        ]
+    )
+
 def define_sun():
     define_bt_modules(
         target = "sun",
