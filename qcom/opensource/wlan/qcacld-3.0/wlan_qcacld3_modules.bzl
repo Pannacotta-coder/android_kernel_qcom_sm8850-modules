@@ -29,6 +29,9 @@ _target_chipset_map = {
         "qca6750",
         "wcn6450",
     ],
+    "cliffs": [
+        "kiwi-v2",
+    ],
     "sun": [
         "peach-v2",
         "peach",
@@ -2763,7 +2766,7 @@ def _define_module_for_target_variant_chipset(target, variant, chipset):
             "//dataipa:include_headers",
             "//dataipa:{}_{}_ipam".format(target, variant),
         ]
-    elif target != "x1e80100" and target != "anorak" and target != "neo-la" and target != "seraph" and target != "autogvm" and target != "autoghgvm" and target != "hamoa" and target != "alor-le" and target != "shikra" and target != "hamoa_la" and target != "glymur":
+    elif target != "x1e80100" and target != "anorak" and target != "neo-la" and target != "seraph" and target != "autogvm" and target != "autoghgvm" and target != "hamoa" and target != "alor-le" and target != "shikra" and target != "hamoa_la" and target != "glymur" and target != "cliffs":
         deps = deps + [
             modules_label("qcom/opensource/dataipa:include_headers"),
             modules_label("qcom/opensource/dataipa:{}_{}_ipam".format(target, variant)),

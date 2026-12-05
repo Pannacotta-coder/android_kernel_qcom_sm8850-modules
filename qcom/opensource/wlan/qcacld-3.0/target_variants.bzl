@@ -4,6 +4,7 @@ targets = [
     "autogvm",
     "canoe",
     "chora",
+    "cliffs",
     "gen3auto",
     "hamoa",
     "neo-la",

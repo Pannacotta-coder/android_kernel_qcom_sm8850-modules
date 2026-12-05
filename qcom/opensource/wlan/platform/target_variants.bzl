@@ -5,6 +5,7 @@ targets = [
     "bengal",
     "canoe",
     "chora",
+    "cliffs",
     "gen3auto",
     "glymur",
     "hamoa",

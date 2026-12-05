@@ -1,3 +1,5 @@
+KBUILD_EXTRA_SYMBOLS ?= $(objtree)/vendor/qcom/opensource/dataipa/Module.symvers $(objtree)/vendor/qcom/opensource/wlan/platform/Module.symvers
+
 # We can build either as part of a standalone Kernel build or as
 # an external module.  Determine which mechanism is being used
 ifeq ($(MODNAME),)
@@ -28,6 +30,7 @@ DATA_IPA_INC ?= $(WLAN_ROOT)/../dataipa/drivers/platform/msm/include
 DATA_IPA_UAPI_INC ?= $(DATA_IPA_INC)/uapi
 
 ifeq ($(KERNEL_BUILD), n)
+ifeq ($(filter /%,$(WLAN_ROOT)),)
 ifneq ($(ANDROID_BUILD_TOP),)
       ANDROID_BUILD_TOP_REL := $(shell python -c "import os.path; print(os.path.relpath('$(ANDROID_BUILD_TOP)'))")
       override WLAN_ROOT := $(ANDROID_BUILD_TOP_REL)/$(WLAN_ROOT)
@@ -40,6 +43,7 @@ else ifneq ($(LINUX_BUILD_TOP),)
       override WLAN_COMMON_ROOT ?= cmn
       override WLAN_COMMON_INC ?= $(WLAN_ROOT)/$(WLAN_COMMON_ROOT)
       override WLAN_FW_API := $(WLAN_ROOT)/../fw-api
+endif
 endif
 endif
 
@@ -4639,6 +4643,8 @@ endif
 ccflags-$(CONFIG_WLAN_HANG_EVENT) += -DHIF_CE_LOG_INFO
 ccflags-$(CONFIG_WLAN_HANG_EVENT) += -DHIF_BUS_LOG_INFO
 ccflags-$(CONFIG_WLAN_HANG_EVENT) += -DDP_SUPPORT_RECOVERY_NOTIFY
+
+ccflags-y += -DMOTO_UTAGS_MAC
 
 ccflags-$(CONFIG_ENABLE_SIZE_OPTIMIZE) += -Os
 
