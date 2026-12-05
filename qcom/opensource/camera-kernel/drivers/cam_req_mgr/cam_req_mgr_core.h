@@ -281,6 +281,7 @@ struct crm_tbl_slot_special_ops {
  *                        skip_next frame: in case of applying one device
  *                        and skip others
  *                        apply_at_eof: device that needs to apply at EOF
+ * @op_code             : opcode of the request packet from the device
  */
 struct cam_req_mgr_tbl_slot {
 	int32_t                                idx;
@@ -290,6 +291,9 @@ struct cam_req_mgr_tbl_slot {
 	uint32_t                               inject_delay_at_sof;
 	uint32_t                               inject_delay_at_eof;
 	struct  crm_tbl_slot_special_ops       ops;
+#ifdef CONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL
+	__u32                                  op_code;
+#endif
 };
 
 /**
@@ -504,6 +508,10 @@ struct cam_req_mgr_connected_device {
  * @last_applied_done_timestamp : Last applied done timestamp value
  * @exp_time_for_resume         : Exposure time in ms, to be used for WD timer post resume
  * @is_standby                  : Indicate flush is happening and standby is enabled
+ * @is_shdr                     : Flag to indicate if link is in SHDR mode
+ * @wait_for_dual_trigger       : Flag to indicate if link needs to wait for dual trigger
+ * @sof_timestamp_jiffies       : SOF timestamp in jiffies
+ * @reapply_req                 : Flag to indicate if the request needs to be re-applied
  */
 struct cam_req_mgr_core_link {
 	int32_t                              link_hdl;
@@ -554,6 +562,12 @@ struct cam_req_mgr_core_link {
 	uint64_t                             last_applied_done_timestamp;
 	uint32_t                             exp_time_for_resume;
 	bool                                 is_standby;
+	bool                                 is_shdr;
+	bool                                 wait_for_dual_trigger;
+#ifdef CONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL
+	uint64_t                             sof_timestamp_jiffies;
+	bool                                 reapply_req;
+#endif
 };
 
 /**

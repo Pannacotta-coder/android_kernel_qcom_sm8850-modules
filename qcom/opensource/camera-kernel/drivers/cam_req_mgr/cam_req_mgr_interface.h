@@ -146,6 +146,14 @@ enum cam_modeswitch_delay {
 #define CAM_TRIGGER_POINT_EOF     (1 << 1)
 #define CAM_TRIGGER_MAX_POINTS    2
 
+
+enum cam_req_mgr_dual_trigger {
+	CAM_REQ_DUAL_TRIGGER_NONE,
+	CAM_REQ_DUAL_TRIGGER_ONE_EXPOSURE,
+	CAM_REQ_DUAL_TRIGGER_TWO_EXPOSURE,
+	CAM_REQ_DUAL_TRIGGER_MAX,
+};
+
 /**
  * enum cam_req_status
  * @brief   : enumerator for request status
@@ -336,6 +344,7 @@ struct cam_req_mgr_error_notify {
  * @trigger_eof          : to identify that one of the device at this slot needs
  *                         to be apply at EOF
  * @trigger_skip         : Trigger skip frame if set
+ * @op_code              : Opcode of the request packet from the device
  */
 struct cam_req_mgr_add_request {
 	int32_t  link_hdl;
@@ -345,6 +354,9 @@ struct cam_req_mgr_add_request {
 	uint32_t skip_at_eof;
 	bool     trigger_eof;
 	bool     trigger_skip;
+#ifdef CONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL
+	__u32    op_code;
+#endif
 };
 
 /**
@@ -454,6 +466,9 @@ struct cam_req_mgr_core_dev_link_setup {
  * @recovery                    : Indicate if it is recovery req
  * @no_further_requests         : No further requests on link notification
  * @frame_duration_changing     : Indicate if the frame duration is changing in this applying
+ * @dual_trigger_status         : Dual trigger status of the request
+ * @sof_timestamp_jiffies       : SOF timestamp in jiffies
+ * @op_code                     : Opcode of the request packet from the device
  */
 struct cam_req_mgr_apply_request {
 	int32_t    link_hdl;
@@ -467,6 +482,11 @@ struct cam_req_mgr_apply_request {
 	bool       recovery;
 	bool       no_further_requests;
 	bool       frame_duration_changing;
+	enum cam_req_mgr_dual_trigger dual_trigger_status;
+#ifdef CONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL
+	uint64_t   sof_timestamp_jiffies;
+	__u32      op_code;
+#endif
 };
 
 /**

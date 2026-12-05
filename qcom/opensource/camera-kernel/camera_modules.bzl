@@ -73,6 +73,22 @@ def _define_module(target, variant):
             modules_label("qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv)),
 			modules_label("qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv)),
         ])
+    if target == "cliffs":
+        # cliffs uses CRM v1 (qcom,cam-crm) and no HW synx.
+        base_deps.remove(soc_label("{}/drivers/soc/qcom/crm-v2".format(tv)))
+        base_deps.append(soc_label("{}/drivers/soc/qcom/crm".format(tv)))
+        # CONFIG_LEDS_QCOM_FLASH is not enabled for cliffs; cam_flash only
+        # uses it under IS_REACHABLE(), so drop the build dependency.
+        base_deps.remove(
+            soc_label("{}/drivers/leds/flash/leds-qcom-flash".format(tv)),
+        )
+        deps.extend([
+            modules_label("qcom/opensource/securemsm-kernel:smcinvoke_kernel_headers"),
+            modules_label("qcom/opensource/securemsm-kernel:smmu_proxy_headers"),
+            modules_label("qcom/opensource/securemsm-kernel:{}_smcinvoke_dlkm".format(tv)),
+            modules_label("qcom/opensource/securemsm-kernel:{}_smmu_proxy_dlkm".format(tv)),
+            modules_label("qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv)),
+        ])
     ddk_module(
         name = "{}_camera".format(tv),
         out = "camera.ko",
@@ -246,6 +262,24 @@ def _define_module(target, variant):
                     "drivers/cam_sensor_module/cam_sensor_module_debug.c",
                 ],
             },
+            "CONFIG_AF_NOISE_ELIMINATION": {
+                True: [
+                    "drivers/cam_sensor_module/cam_actuator/mot_actuator.c",
+                    "drivers/cam_sensor_module/cam_actuator/mot_actuator_policy.c",
+                    "drivers/cam_sensor_module/cam_actuator/mot_ois.c",
+                ],
+            },
+            "CONFIG_CCI_DEBUG_INTF": {
+                True: [
+                    "drivers/cam_sensor_module/cam_cci/cci_intf.c",
+                ],
+            },
+            "CONFIG_MOT_OIS_EARLY_UPGRADE_FW": {
+                True: [
+                    "drivers/cam_sensor_module/cam_ois/cam_ois_dw9784.c",
+                    "drivers/cam_sensor_module/cam_ois/cam_ois_sem1217s.c",
+                ],
+            },
             "CONFIG_SPECTRA_CUSTOM": {
                 True: [
                     "drivers/cam_cust/cam_custom_hw_mgr/cam_custom_hw1/cam_custom_sub_mod_soc.c",
@@ -292,7 +326,14 @@ def _define_module(target, variant):
                 ],
            },
         },
-        copts = ["-include", "$(location :camera_banner)"],
+        copts = ["-include", "$(location :camera_banner)"] + (
+            [
+                # The ctwo HAL uses these ioctls; keep them as module defines
+                # (the kernel-side Kconfig symbols do not exist on 6.12).
+                "-DCONFIG_MOT_SENSOR_STRICT_PERFRAMECONTROL=1",
+                "-DCONFIG_MOT_SENSOR_PRE_POWERUP=1",
+            ] if target == "cliffs" else []
+        ),
         deps = base_deps + deps,
         kconfig = "Kconfig",
         defconfig = "{}_defconfig_generated".format(tv),

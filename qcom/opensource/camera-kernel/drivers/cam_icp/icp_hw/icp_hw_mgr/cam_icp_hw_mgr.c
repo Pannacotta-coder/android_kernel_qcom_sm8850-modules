@@ -28,6 +28,7 @@
 #include "cam_hw_mgr_intf.h"
 #include "cam_icp_hw_mgr_intf.h"
 #include "cam_icp_hw_mgr.h"
+#include "cam_uapi_compat.h"
 #include "cam_bps_hw_intf.h"
 #include "cam_ipe_hw_intf.h"
 #include "cam_smmu_api.h"
@@ -9607,6 +9608,10 @@ static int cam_icp_mgr_get_hw_caps_v2(void *hw_mgr_priv, void *hw_caps_args)
 	struct cam_icp_hw_device_info *dev_info;
 	struct cam_query_cap_cmd *query_cap = hw_caps_args;
 	struct cam_icp_query_cap_cmd_v2 query_cmd;
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+	struct cam_icp_query_cap_cmd_v2_6_1 query_cmd_6_1;
+	bool is_uapi_6_1 = false;
+#endif
 	uint32_t supported_hw_dev, num_supported_device = 0;
 	int i;
 	bool is_ipe_supported = FALSE;
@@ -9617,17 +9622,36 @@ static int cam_icp_mgr_get_hw_caps_v2(void *hw_mgr_priv, void *hw_caps_args)
 		return -EINVAL;
 	}
 
-	if (sizeof(struct cam_icp_query_cap_cmd_v2) != query_cap->size) {
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+	if (query_cap->size == sizeof(query_cmd_6_1))
+		is_uapi_6_1 = true;
+	else if (query_cap->size != sizeof(query_cmd)) {
+#else
+	if (query_cap->size != sizeof(query_cmd)) {
+#endif
 		CAM_ERR(CAM_ICP,
 			"[%s] Input query cap size:%u does not match expected query cap size: %ud",
 			hw_mgr->hw_mgr_name, query_cap->size,
-			sizeof(struct cam_icp_query_cap_cmd_v2));
+			sizeof(query_cmd));
 		return -EFAULT;
 	}
 
 	mutex_lock(&hw_mgr->hw_mgr_mutex);
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+	if (is_uapi_6_1) {
+		if (copy_from_user(&query_cmd_6_1,
+			u64_to_user_ptr(query_cap->caps_handle),
+			sizeof(query_cmd_6_1))) {
+			CAM_ERR(CAM_ICP, "[%s] copy from user failed",
+				hw_mgr->hw_mgr_name);
+			rc = -EFAULT;
+			goto end;
+		}
+		cam_icp_query_cap_v2_from_6_1(&query_cmd, &query_cmd_6_1);
+	} else
+#endif
 	if (copy_from_user(&query_cmd, u64_to_user_ptr(query_cap->caps_handle),
-		sizeof(struct cam_icp_query_cap_cmd_v2))) {
+		sizeof(query_cmd))) {
 		CAM_ERR(CAM_ICP, "[%s] copy from user failed", hw_mgr->hw_mgr_name);
 		rc = -EFAULT;
 		goto end;
@@ -9706,11 +9730,27 @@ static int cam_icp_mgr_get_hw_caps_v2(void *hw_mgr_priv, void *hw_caps_args)
 		query_cmd.params[CAM_ICP_QUERY_MAX_ACQUIRE_DEV_VER_SUPPORTED_INDEX] =
 			CAM_ACQUIRE_DEV_STRUCT_VERSION_2;
 	}
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+	if (is_uapi_6_1) {
+		cam_icp_query_cap_v2_to_6_1(&query_cmd_6_1, &query_cmd);
+		if (copy_to_user(u64_to_user_ptr(query_cap->caps_handle),
+			&query_cmd_6_1, sizeof(query_cmd_6_1))) {
+			CAM_ERR(CAM_ICP, "[%s] copy_to_user failed",
+				hw_mgr->hw_mgr_name);
+			rc = -EFAULT;
+		}
+	} else if (copy_to_user(u64_to_user_ptr(query_cap->caps_handle),
+		&query_cmd, sizeof(query_cmd))) {
+		CAM_ERR(CAM_ICP, "[%s] copy_to_user failed", hw_mgr->hw_mgr_name);
+		rc = -EFAULT;
+	}
+#else
 	if (copy_to_user(u64_to_user_ptr(query_cap->caps_handle),
 		&query_cmd, sizeof(struct cam_icp_query_cap_cmd_v2))) {
 		CAM_ERR(CAM_ICP, "[%s] copy_to_user failed", hw_mgr->hw_mgr_name);
 		rc = -EFAULT;
 	}
+#endif
 end:
 	mutex_unlock(&hw_mgr->hw_mgr_mutex);
 	return rc;

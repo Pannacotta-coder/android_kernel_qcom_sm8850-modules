@@ -105,6 +105,9 @@ struct actuator_intf_params {
  * @is_deferred_park_lens : Flag to specify deferred park lens
  * @park_lens_complete    : Indicator for park lens complete
  * @read_buf_list         : Actuator register read cmd buffer handle list
+ * @af_ois_use_same_ic    : Flag to specify AF and OIS use the same IC
+ * @af_drift_supported    : Flag to specify AF drift support
+ * @is_multi_user_supported : Flag to specify multi user support
  */
 struct cam_actuator_ctrl_t {
 	char device_name[CAM_CTX_DEV_NAME_MAX_LENGTH];
@@ -126,6 +129,15 @@ struct cam_actuator_ctrl_t {
 	bool is_deferred_park_lens;
 	struct completion park_lens_complete;
 	struct list_head read_buf_list;
+#ifdef CONFIG_MOT_OIS_AF_USE_SAME_IC
+	bool af_ois_use_same_ic;
+#endif
+#ifdef CONFIG_MOT_DONGWOON_OIS_AF_DRIFT
+	bool af_drift_supported;
+#endif
+#ifdef CONFIG_AF_NOISE_ELIMINATION
+	bool is_multi_user_supported;
+#endif
 };
 
 /**

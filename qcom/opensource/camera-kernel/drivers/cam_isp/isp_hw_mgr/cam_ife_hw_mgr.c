@@ -26,6 +26,7 @@
 #include "cam_debug_util.h"
 #include "cam_mem_mgr.h"
 #include "cam_mem_mgr_api.h"
+#include "cam_uapi_compat.h"
 #include "cam_common_util.h"
 #include "cam_presil_hw_access.h"
 #include "cam_ife_csid_common.h"
@@ -13487,6 +13488,10 @@ static int cam_isp_packet_generic_blob_handler(void *user_data,
 		break;
 	case CAM_ISP_GENERIC_BLOB_TYPE_VFE_OUT_CONFIG_V2: {
 		struct cam_isp_vfe_out_config_v2 *vfe_out_config_v2;
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		struct cam_isp_vfe_out_config_v2_6_1 *vfe_out_config_v2_6_1;
+#endif
+		uint32_t num_ports;
 
 		if (blob_size < sizeof(struct cam_isp_vfe_out_config_v2)) {
 			CAM_ERR(CAM_ISP, "Invalid blob size %u, ctx_idx: %u",
@@ -13495,24 +13500,30 @@ static int cam_isp_packet_generic_blob_handler(void *user_data,
 			return -EINVAL;
 		}
 
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		vfe_out_config_v2_6_1 =
+			(struct cam_isp_vfe_out_config_v2_6_1 *)blob_data;
+		num_ports = vfe_out_config_v2_6_1->num_ports;
+#else
 		vfe_out_config_v2 = (struct cam_isp_vfe_out_config_v2 *)blob_data;
+		num_ports = vfe_out_config_v2->num_ports;
+#endif
 
-		if (vfe_out_config_v2->num_ports >  max_ife_out_res ||
-			vfe_out_config_v2->num_ports == 0) {
+		if (num_ports > max_ife_out_res || num_ports == 0) {
 			CAM_ERR(CAM_ISP,
 				"Invalid num_ports:%u in vfe out config, ctx_idx: %u",
-				vfe_out_config_v2->num_ports, ife_mgr_ctx->ctx_index);
+				num_ports, ife_mgr_ctx->ctx_index);
 			return -EINVAL;
 		}
 
 		/* Check for integer overflow */
-		if (vfe_out_config_v2->num_ports != 1) {
+		if (num_ports != 1) {
 			if (sizeof(struct cam_isp_vfe_wm_config_v2) > ((UINT_MAX -
 				sizeof(struct cam_isp_vfe_out_config_v2)) /
-				(vfe_out_config_v2->num_ports - 1))) {
+				(num_ports - 1))) {
 				CAM_ERR(CAM_ISP,
 					"Max size exceeded in vfe out config num_ports:%u size per port:%lu, ctx_idx: %u",
-					vfe_out_config_v2->num_ports,
+					num_ports,
 					sizeof(struct cam_isp_vfe_wm_config),
 					ife_mgr_ctx->ctx_index);
 				return -EINVAL;
@@ -13520,21 +13531,30 @@ static int cam_isp_packet_generic_blob_handler(void *user_data,
 		}
 
 		if (blob_size < (sizeof(struct cam_isp_vfe_out_config_v2) +
-			(vfe_out_config_v2->num_ports - 1) *
+			(num_ports - 1) *
 			sizeof(struct cam_isp_vfe_wm_config_v2))) {
 			CAM_ERR(CAM_ISP, "Invalid blob size %u expected %lu ctx_idx: %u",
 				blob_size, sizeof(struct cam_isp_vfe_out_config_v2)
-				+ (vfe_out_config_v2->num_ports - 1) *
+				+ (num_ports - 1) *
 				sizeof(struct cam_isp_vfe_wm_config_v2), ife_mgr_ctx->ctx_index);
 			return -EINVAL;
 		}
 
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		vfe_out_config_v2 = cam_isp_vfe_out_config_v2_from_6_1(
+			vfe_out_config_v2_6_1, num_ports);
+		if (!vfe_out_config_v2)
+			return -ENOMEM;
+#endif
 		rc = cam_isp_blob_vfe_out_update_v2(blob_type, blob_info,
 			vfe_out_config_v2, prepare, max_ife_out_res,
 			CAM_ISP_HW_TYPE_VFE);
 		if (rc)
 			CAM_ERR(CAM_ISP, "VFE out update failed rc: %d, ctx_idx: %u",
 				rc, ife_mgr_ctx->ctx_index);
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		kfree(vfe_out_config_v2);
+#endif
 	}
 		break;
 

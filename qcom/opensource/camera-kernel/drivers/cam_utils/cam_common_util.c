@@ -7,6 +7,7 @@
 #include <linux/string.h>
 #include <linux/types.h>
 #include <linux/slab.h>
+#include <linux/mm.h>
 #include <linux/timer.h>
 #include <linux/completion.h>
 #include <linux/module.h>

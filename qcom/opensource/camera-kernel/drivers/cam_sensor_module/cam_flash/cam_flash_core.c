@@ -12,6 +12,7 @@
 #include "cam_common_util.h"
 #include "cam_packet_util.h"
 #include "cam_mem_mgr_api.h"
+#include "cam_uapi_compat.h"
 #include "cam_flash_core.h"
 #include <linux/leds.h>
 #include <linux/led-class-flash.h>
@@ -1730,7 +1731,7 @@ put_ref:
 }
 
 static int cam_flash_pmic_query_current(struct cam_flash_ctrl *fctrl,
-	struct cam_flash_query_curr *flash_query_info,
+	__u32 *query_current_ma,
 	struct cam_flash_private_soc *soc_private)
 {
 	int query_curr_ma = 0, rc = 0;
@@ -1749,7 +1750,7 @@ static int cam_flash_pmic_query_current(struct cam_flash_ctrl *fctrl,
 	rc = -EOPNOTSUPP;
 #endif
 	CAM_DBG(CAM_FLASH, "query_curr_ma = %d", query_curr_ma);
-	flash_query_info->query_current_ma = query_curr_ma;
+	*query_current_ma = query_curr_ma;
 	return rc;
 }
 
@@ -1775,7 +1776,9 @@ int cam_flash_pmic_pkt_parser(struct cam_flash_ctrl *fctrl, void *arg)
 	struct cam_flash_set_rer *flash_rer_info_u = NULL;
 	struct cam_flash_set_on_off *flash_operation_info = NULL;
 	struct cam_flash_set_on_off *flash_operation_info_u = NULL;
+#ifndef CONFIG_CAM_UAPI_COMPAT_6_1
 	struct cam_flash_query_curr *flash_query_info = NULL;
+#endif
 	struct cam_flash_frame_setting *flash_data = NULL;
 	struct cam_flash_private_soc *soc_private = NULL;
 
@@ -2172,6 +2175,20 @@ int cam_flash_pmic_pkt_parser(struct cam_flash_ctrl *fctrl, void *arg)
 			break;
 		}
 		case CAMERA_SENSOR_FLASH_CMD_TYPE_QUERYCURR: {
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+			struct cam_flash_query_curr_6_1 *flash_query_info_6_1;
+
+			if (remain_len < sizeof(struct cam_flash_query_curr_6_1)) {
+				CAM_ERR(CAM_FLASH, "Not enough buffer");
+				rc = -EINVAL;
+				break;
+			}
+			flash_query_info_6_1 =
+				(struct cam_flash_query_curr_6_1 *)cmd_buf;
+			rc = cam_flash_pmic_query_current(fctrl,
+				&flash_query_info_6_1->query_current_ma,
+				soc_private);
+#else
 			if (remain_len < sizeof(struct cam_flash_query_curr)) {
 				CAM_ERR(CAM_FLASH, "Not enough buffer");
 				rc = -EINVAL;
@@ -2180,7 +2197,9 @@ int cam_flash_pmic_pkt_parser(struct cam_flash_ctrl *fctrl, void *arg)
 			flash_query_info =
 				(struct cam_flash_query_curr *)cmd_buf;
 			rc = cam_flash_pmic_query_current(fctrl,
-				flash_query_info, soc_private);
+				&flash_query_info->query_current_ma,
+				soc_private);
+#endif
 			if (rc) {
 				CAM_ERR(CAM_FLASH,
 				"Query current failed with rc=%d", rc);

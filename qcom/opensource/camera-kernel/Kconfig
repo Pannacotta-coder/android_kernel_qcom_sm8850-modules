@@ -30,6 +30,44 @@ config SPECTRA_SENSOR
 	  eeprom, flash, csiphy all other module will be included
 	  to make the sensor functional.
 
+config AF_NOISE_ELIMINATION
+	bool "Motorola actuator noise control"
+	depends on SPECTRA_SENSOR
+
+config MOT_OIS_EARLY_UPGRADE_FW
+	bool "Motorola OIS firmware upgrade"
+	depends on SPECTRA_SENSOR
+
+config CCI_DEBUG_INTF
+	bool "Motorola camera CCI diagnostic interface"
+	depends on SPECTRA_SENSOR
+	help
+	  Provide privileged raw camera I2C diagnostics through /dev/cci_intf.
+
+config MOT_SENSOR_STRICT_PERFRAMECONTROL
+	bool "Motorola strict per-frame camera sensor control"
+	depends on SPECTRA_SENSOR
+	help
+	  Enable Motorola's strict per-frame sensor packet and request-manager
+	  handling used by the CTWO camera HAL.
+
+config MOT_SENSOR_PRE_POWERUP
+	bool "Motorola camera sensor pre-power control"
+	depends on SPECTRA_SENSOR
+	help
+	  Enable Motorola's sensor pre-power and status ioctls used by the
+	  CTWO camera HAL.
+
+config CAM_UAPI_COMPAT_6_1
+	bool "Keep the camera uapi compatible with the msm-6.1 vendor HAL"
+	help
+	  ctwo ships the stock (msm-6.1) camera HAL, which was built against
+	  the 6.1 uapi.  The 6.12 uapi changed the layout of a few structures
+	  (ICP query cap v2, VFE out config v2, flash query current, sensor
+	  res info and CSIPHY aux settings).  Enable this to accept and
+	  produce the 6.1 layouts at those boundaries without touching the
+	  uapi headers.
+
 config SPECTRA_USE_CLK_CRM_API
 	bool "enable camera cesta clk feature"
 	help

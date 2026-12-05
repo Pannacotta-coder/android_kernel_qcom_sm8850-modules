@@ -14,6 +14,7 @@
 #include "cam_csiphy_soc.h"
 #include "cam_common_util.h"
 #include "cam_packet_util.h"
+#include "cam_uapi_compat.h"
 #include "cam_mem_mgr.h"
 #include "cam_cpas_api.h"
 #include "cam_compat.h"
@@ -1306,11 +1307,19 @@ static int32_t cam_csiphy_generic_data_update(
 	case CAM_CSIPHY_GENERIC_BLOB_TYPE_AUX_CONFIG: {
 		struct cam_csiphy_aux_settings_params *aux_config_update;
 
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		if (blob_size < CAM_CSIPHY_AUX_SETTINGS_6_1_SIZE) {
+			CAM_ERR(CAM_CSIPHY, "Invalid blob size %u, blob_type=%d for aux update",
+				blob_size, blob_type);
+			return -EINVAL;
+		}
+#else
 		if (blob_size < sizeof(struct cam_csiphy_aux_settings_params)) {
 			CAM_ERR(CAM_CSIPHY, "Invalid blob size %u, blob_type=%d for aux update",
 				blob_size, blob_type);
 			return -EINVAL;
 		}
+#endif
 		aux_config_update = (struct cam_csiphy_aux_settings_params *)blob_data;
 		cam_csiphy_aux_data_populate(&aux_config_update->data_rate_aux_mask,
 			csiphy_dev);
@@ -1362,11 +1371,19 @@ static int32_t __cam_csiphy_generic_blob_handler(void *user_data,
 		struct cam_csiphy_aux_settings_params *aux_setting_params =
 			(struct cam_csiphy_aux_settings_params *)blob_data;
 
+#ifdef CONFIG_CAM_UAPI_COMPAT_6_1
+		if (blob_size < CAM_CSIPHY_AUX_SETTINGS_6_1_SIZE) {
+			CAM_ERR(CAM_CSIPHY, "Invalid blob size expected: 0x%zx actual: 0x%x",
+				(size_t)CAM_CSIPHY_AUX_SETTINGS_6_1_SIZE, blob_size);
+			return -EINVAL;
+		}
+#else
 		if (blob_size < sizeof(struct cam_csiphy_aux_settings_params)) {
 			CAM_ERR(CAM_CSIPHY, "Invalid blob size expected: 0x%x actual: 0x%x",
 				sizeof(struct cam_csiphy_aux_settings_params), blob_size);
 			return -EINVAL;
 		}
+#endif
 
 		rc = __cam_csiphy_handle_aux_mem_buffer(csiphy_dev, aux_setting_params);
 		break;
