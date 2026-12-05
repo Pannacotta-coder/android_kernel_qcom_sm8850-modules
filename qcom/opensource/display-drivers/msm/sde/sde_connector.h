@@ -18,6 +18,7 @@
 #include "sde_kms.h"
 #include "sde_fence.h"
 #include "dsi_display.h"
+#include "sde_motUtil.h"
 
 #define SDE_CONNECTOR_NAME_SIZE	16
 #define SDE_CONNECTOR_DHDR_MEMPOOL_MAX_SIZE	SZ_32
@@ -397,6 +398,10 @@ struct sde_connector_ops {
 
 	int (*cmd_receive)(void *display, const char *cmd_buf,
 			   u32 cmd_buf_len, u8 *recv_buf, u32 recv_buf_len, ktime_t *ts);
+
+	int (*set_param)(void *display, struct msm_param_info *param_info);
+	int (*motUtil_transfer)(void *display, const char *cmd_buf,
+			u32 cmd_buf_len, struct motUtil *data);
 
 	/**
 	 * config_hdr - configure HDR

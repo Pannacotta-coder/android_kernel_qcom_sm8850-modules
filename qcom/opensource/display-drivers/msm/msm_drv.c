@@ -2005,6 +2005,21 @@ int msm_ioctl_display_early_ept(struct drm_device *dev, void *data,
 	return 0;
 }
 
+static int msm_ioctl_set_panel_feature(struct drm_device *dev, void *data,
+				       struct drm_file *file_priv)
+{
+	struct msm_drm_private *priv = dev->dev_private;
+	struct msm_kms *kms;
+	struct panel_param_info *info = data;
+
+	if (!priv || !info)
+		return -EINVAL;
+	kms = priv->kms;
+	if (!kms || !kms->funcs || !kms->funcs->set_panel_feature)
+		return -EOPNOTSUPP;
+	return kms->funcs->set_panel_feature(kms, *info);
+}
+
 static const struct drm_ioctl_desc msm_ioctls[] = {
 	DRM_IOCTL_DEF_DRV(MSM_GEM_NEW,      msm_ioctl_gem_new,      DRM_AUTH|DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(MSM_GEM_CPU_PREP, msm_ioctl_gem_cpu_prep, DRM_AUTH|DRM_RENDER_ALLOW),
@@ -2021,6 +2036,8 @@ static const struct drm_ioctl_desc msm_ioctls[] = {
 	DRM_IOCTL_DEF_DRV(MSM_DISPLAY_HINT, msm_ioctl_display_hint_ops,
 			DRM_UNLOCKED),
 	DRM_IOCTL_DEF_DRV(MSM_EARLY_EPT, msm_ioctl_display_early_ept,
+			DRM_UNLOCKED),
+	DRM_IOCTL_DEF_DRV(SET_PANEL_FEATURE, msm_ioctl_set_panel_feature,
 			DRM_UNLOCKED),
 };
 
