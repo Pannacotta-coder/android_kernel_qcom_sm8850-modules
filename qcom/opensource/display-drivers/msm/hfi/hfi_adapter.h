@@ -163,12 +163,22 @@ enum hfi_payload_type {
  * @HFI_HOST_FLAGS_RESPONSE_REQUIRED: enum indicating to send the command buffer & receive response
  * @HFI_HOST_FLAGS_NON_DISCARDABLE: yet to define usage by HFI Core?
  */
+#if IS_ENABLED(CONFIG_QTI_HFI_CORE)
 enum hfi_host_flags {
 	HFI_HOST_FLAGS_NONE = HFI_TX_FLAGS_NONE,
 	HFI_HOST_FLAGS_INTR_REQUIRED = HFI_TX_FLAGS_INTR_REQUIRED,
 	HFI_HOST_FLAGS_RESPONSE_REQUIRED = HFI_TX_FLAGS_RESPONSE_REQUIRED,
 	HFI_HOST_FLAGS_NON_DISCARDABLE = HFI_TX_FLAGS_NON_DISCARDABLE,
 };
+#else
+/* Targets without HFI core (e.g. pineapple/cliffs): same values as hfi_core */
+enum hfi_host_flags {
+	HFI_HOST_FLAGS_NONE = 0x0,
+	HFI_HOST_FLAGS_INTR_REQUIRED = 0x1,
+	HFI_HOST_FLAGS_RESPONSE_REQUIRED = 0x2,
+	HFI_HOST_FLAGS_NON_DISCARDABLE = 0x4,
+};
+#endif
 
 /**
  * struct hfi_kv_pairs - structure definition of a kv pair
