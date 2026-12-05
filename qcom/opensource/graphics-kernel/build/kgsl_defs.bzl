@@ -92,7 +92,7 @@ def external_deps(target, variant):
     defconfigs = []
 
     # Add msm_hw_fence in the dependency and defconfig lists for targets that use it
-    if target in [ "pineapple" ]:
+    if target in [ "cliffs", "pineapple" ]:
         deplist = deplist + [
             modules_label("qcom/opensource/mm-drivers/hw_fence:{}_msm_hw_fence".format(tv)),
             modules_label("qcom/opensource/mm-drivers/hw_fence:hw_fence_headers")

@@ -39,6 +39,7 @@ gki_variants = [
 
 gki_perf_targets = [
     # keep sorted
+    "cliffs",
     "gen3auto",
     "pineapple",
 ]
