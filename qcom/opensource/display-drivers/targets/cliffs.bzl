@@ -1,0 +1,40 @@
+load(":display_modules.bzl", "display_driver_modules")
+load(":display_driver_build.bzl", "define_target_variant_modules")
+load(":target_variants.bzl", "get_all_variants")
+
+def define_cliffs():
+    for (t, v) in get_all_variants():
+        if t == "cliffs":
+            define_target_variant_modules(
+                target = t,
+                variant = v,
+                registry = display_driver_modules,
+                modules = [
+                    "msm_drm",
+                ],
+                config_options = [
+                    "CONFIG_DRM_MSM_SDE",
+                    "CONFIG_SYNC_FILE",
+                    "CONFIG_DRM_MSM_DSI",
+                    # HFI code is built (as on sun) so the non-HFI paths of
+                    # this driver link; it stays inactive at runtime because
+                    # cliffs uses qcom,sde-kms, not qcom,sde-kms-hfi.
+                    "CONFIG_MDSS_HFI_ADAPTER",
+                    "CONFIG_MDSS_HFI",
+                    "CONFIG_DRM_MSM_DP",
+                    #"CONFIG_DRM_MSM_DP_MST",
+                    "CONFIG_DSI_PARSER",
+                    "CONFIG_DRM_SDE_WB",
+                    "CONFIG_DRM_SDE_RSC",
+                    "CONFIG_DRM_MSM_REGISTER_LOGGING",
+                    "CONFIG_QCOM_MDSS_PLL",
+                    "CONFIG_HDCP_QSEECOM",
+                    # "CONFIG_DRM_SDE_VM",
+                    "CONFIG_QCOM_WCD939X_I2C",
+                    "CONFIG_THERMAL_OF",
+                    "CONFIG_MSM_MMRM",
+                    "CONFIG_QTI_HW_FENCE",
+                    "CONFIG_QCOM_SPEC_SYNC",
+                    "CONFIG_MSM_EXT_DISPLAY"
+                ],
+            )

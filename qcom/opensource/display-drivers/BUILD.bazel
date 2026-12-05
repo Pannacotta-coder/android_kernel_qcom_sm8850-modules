@@ -112,6 +112,9 @@ define_canoevm()
 load(":targets/pineapple.bzl", "define_pineapple")
 define_pineapple()
 
+load(":targets/cliffs.bzl", "define_cliffs")
+define_cliffs()
+
 load(":targets/niobe.bzl", "define_niobe")
 define_niobe()
 
