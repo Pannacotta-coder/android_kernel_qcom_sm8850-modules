@@ -7,7 +7,7 @@ package(
     ],
 )
 
-load(":define_modules.bzl", "define_modules", "define_vm_modules", "define_target_modules")
+load(":define_modules.bzl", "define_modules", "define_vm_modules", "define_target_modules", "define_cliffs_modules")
 
 define_modules("pineapple", "consolidate")
 
@@ -16,6 +16,10 @@ define_modules("pineapple", "gki")
 define_modules("blair", "consolidate")
 
 define_modules("blair", "gki")
+
+define_cliffs_modules("cliffs", "consolidate")
+
+define_cliffs_modules("cliffs", "perf")
 
 define_modules("sun", "consolidate")
 

@@ -138,3 +138,78 @@ def define_target_modules():
         hdrs = native.glob(["include/uapi/misc/fastrpc.h"]),
         visibility = ["//visibility:public"]
     )
+
+def define_cliffs_modules(target, variant):
+    """
+    SM8635 (ctwo): the 6.12 fastrpc driver (fastrpc.c) exposes the upstream
+    /dev/fastrpc-* nodes and ioctls, but the stock ctwo vendor userspace
+    (libadsprpc from msm-6.1) talks to /dev/adsprpc-smd with the adsprpc
+    ABI, and the "qcom,msm-fastrpc-compute" DT nodes are the 6.1 ones. So
+    cliffs builds the msm-6.1 driver from Motorola's tree (dsp-cliffs/),
+    adapted to the 6.12 kernel API. It also exports fastrpc_driver_* for
+    the cliffs EVA driver.
+    """
+    kernel_build_variant = "{}_{}".format(target, variant)
+    kernel_build = soc_label("{}_base_kernel".format(kernel_build_variant))
+    ddk_deps = [
+        soc_label("all_headers"),
+        soc_label("{}/drivers/firmware/qcom/qcom-scm".format(kernel_build_variant)),
+        soc_label("{}/drivers/soc/qcom/mem_buf/mem_buf_dev".format(kernel_build_variant)),
+        soc_label("{}/drivers/soc/qcom/pdr_interface".format(kernel_build_variant)),
+        soc_label("{}/drivers/soc/qcom/qcom_ramdump".format(kernel_build_variant)),
+        soc_label("{}/drivers/soc/qcom/socinfo".format(kernel_build_variant)),
+        soc_label("{}/drivers/remoteproc/rproc_qcom_common".format(kernel_build_variant)),
+        soc_label("{}/drivers/soc/qcom/minidump".format(kernel_build_variant)),
+        soc_label("{}/drivers/rpmsg/qcom_glink".format(kernel_build_variant)),
+        soc_label("{}/drivers/virt/gunyah/gh_rm_drv".format(kernel_build_variant)),
+    ]
+    trace_include_path = "../../../{}/dsp-cliffs/dsp".format(native.package_name())
+
+    ddk_module(
+        name = "{}_frpc-adsprpc".format(kernel_build_variant),
+        kernel_build = kernel_build,
+        deps = ddk_deps,
+        srcs = [
+            "dsp-cliffs/dsp/adsprpc.c",
+            "dsp-cliffs/dsp/adsprpc_compat.c",
+            "dsp-cliffs/dsp/adsprpc_compat.h",
+            "dsp-cliffs/dsp/adsprpc_rpmsg.c",
+            "dsp-cliffs/dsp/adsprpc_shared.h",
+            "dsp-cliffs/dsp/fastrpc_trace.h",
+        ],
+        local_defines = ["DSP_TRACE_INCLUDE_PATH={}".format(trace_include_path)],
+        copts = ["-Wno-format"],
+        out = "frpc-adsprpc.ko",
+        hdrs = [
+            "dsp-cliffs/include/linux/fastrpc.h",
+            "dsp-cliffs/include/uapi/fastrpc_shared.h",
+        ],
+        includes = [
+            "dsp-cliffs/include/linux",
+            "dsp-cliffs/include/uapi",
+        ],
+    )
+
+    ddk_module(
+        name = "{}_cdsp-loader".format(kernel_build_variant),
+        kernel_build = kernel_build,
+        deps = [soc_label("all_headers"), soc_label("{}/drivers/remoteproc/rproc_qcom_common".format(kernel_build_variant))],
+        srcs = ["dsp-cliffs/dsp/cdsp-loader.c"],
+        out = "cdsp-loader.ko",
+    )
+
+    pkg_files(
+        name = "{}_dsp-kernel_dist_files".format(kernel_build_variant),
+        srcs = [
+            ":{}_frpc-adsprpc".format(kernel_build_variant),
+            ":{}_cdsp-loader".format(kernel_build_variant),
+        ],
+        visibility = ["//visibility:private"],
+        strip_prefix = strip_prefix.files_only(),
+    )
+
+    pkg_install(
+        name = "{}_dsp-kernel_dist".format(kernel_build_variant),
+        srcs = [":{}_dsp-kernel_dist_files".format(kernel_build_variant)],
+        destdir = "out/target/product/{}/dlkm/lib/modules/".format(target),
+    )
