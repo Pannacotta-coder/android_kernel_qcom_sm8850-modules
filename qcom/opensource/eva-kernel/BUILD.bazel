@@ -45,3 +45,17 @@ define_sun()
 
 load(":pineapple.bzl", "define_pineapple")
 define_pineapple()
+
+# cliffs: msm-6.1 EVA driver (see cliffs.bzl)
+ddk_headers(
+    name = "eva_cliffs_headers",
+    hdrs = glob([
+      "msm-cliffs/eva/*.h",
+      "msm-cliffs/eva/vm/*.h",
+      "msm-cliffs/include/uapi/eva/media/*.h",
+    ]),
+    includes = ["msm-cliffs/eva", "msm-cliffs/eva/vm", "msm-cliffs/include/uapi/eva"]
+)
+
+load(":cliffs.bzl", "define_cliffs")
+define_cliffs()
