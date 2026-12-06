@@ -7,6 +7,7 @@ targets = [
     "parrot",
     "chora",
     "bengal",
+    "blair",
     "malabar",
     "seraph",
     "hamoa",

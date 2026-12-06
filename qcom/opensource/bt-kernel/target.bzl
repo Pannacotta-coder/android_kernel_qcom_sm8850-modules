@@ -182,6 +182,26 @@ def define_bengal():
         ]
     )
 
+def define_blair():
+    # blair (SM6375, Moto malmo/fogos) uses the same WCN3990 + SLIMBUS FM
+    # combination as bengal/holi.  The stock blair DTS only has the
+    # "qcom,wcn3990" BT power node and the "qcom,btfmslim_slave" SLIM node
+    # (no rtc6226 I2C FM tuner, no SPI/UWB and no SoundWire BTFM), and the
+    # stock vendor_dlkm only ships btpower.ko + bt_fm_slim.ko, so the other
+    # BT modules (radio-i2c-rtc6226-qca, btfm_slim_codec, btfmcodec,
+    # bt_fm_swr, spi_cnss_proto, thqspi_proto) do not apply here.
+    define_bt_modules(
+        target = "blair",
+        modules = [
+            "btpower",
+            "bt_fm_slim",
+        ],
+        config_options = [
+            "CONFIG_MSM_BT_POWER",
+            "CONFIG_BTFM_SLIM",
+        ]
+    )
+
 def define_hamoa():
     define_bt_modules(
        target = "hamoa",
