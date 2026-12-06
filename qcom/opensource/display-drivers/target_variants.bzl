@@ -4,6 +4,7 @@ targets = [
     "cliffs",
     "gen3auto",
     "bengal",
+    "blair",
     "malabar",
     "sun",
     "vienna",

@@ -78,6 +78,11 @@ ifeq ($(CONFIG_ARCH_SCUBA), y)
         LINUX_INC += -include $(DISPLAY_ROOT)/config/gki_bengaldispconf.h
 endif
 
+ifeq ($(CONFIG_ARCH_BLAIR), y)
+	include $(DISPLAY_ROOT)/config/blairdisp.conf
+	LINUX_INC += -include $(DISPLAY_ROOT)/config/blairdispconf.h
+endif
+
 ifeq ($(CONFIG_ARCH_KALAMA), y)
 ifeq ($(CONFIG_ARCH_QTI_VM), y)
         include $(DISPLAY_ROOT)/config/gki_kalamadisptui.conf

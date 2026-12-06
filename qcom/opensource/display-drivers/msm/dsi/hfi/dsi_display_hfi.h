@@ -116,10 +116,26 @@ int dsi_hfi_packetize_panel_cmd(struct dsi_cmd_desc *cmd_desc, u32 *size_of_indv
  */
 int dsi_hfi_host_alloc_cmd_tx_buffer(struct dsi_display *display);
 
+#if IS_ENABLED(CONFIG_MDSS_HFI)
 /**
  * dsi_display_setup_ops() - setup hlos/hfi display ops
  * @display: Pointer to dsi_display structure
  */
 void dsi_display_setup_ops(struct dsi_display *display);
+#else
+/*
+ * Without CONFIG_MDSS_HFI there is no HFI implementation of the display
+ * operations, so only the HWIO (HLOS) slots are populated.
+ */
+static inline void dsi_display_setup_ops(struct dsi_display *display)
+{
+	display->display_ops.display_prepare[MSM_DISP_OP_HWIO] = dsi_display_prepare;
+	display->display_ops.display_enable[MSM_DISP_OP_HWIO] = dsi_display_enable;
+	display->display_ops.post_enable[MSM_DISP_OP_HWIO] = dsi_display_post_enable;
+	display->display_ops.pre_disable[MSM_DISP_OP_HWIO] = dsi_display_pre_disable;
+	display->display_ops.display_disable[MSM_DISP_OP_HWIO] = dsi_display_disable;
+	display->display_ops.display_unprepare[MSM_DISP_OP_HWIO] = dsi_display_unprepare;
+}
+#endif // IS_ENABLED(CONFIG_MDSS_HFI)
 
 #endif /* _DSI_DISPLAY_HFI_H_ */

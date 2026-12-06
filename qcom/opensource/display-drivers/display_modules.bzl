@@ -204,6 +204,7 @@ module_entry(
             "msm/msm_cooling_device.c",
         ],
         "CONFIG_DRM_MSM": [
+            "msm/hfi/hfi_stubs.c",
             "msm/msm_atomic.c",
             "msm/msm_fb.c",
             "msm/msm_drv.c",
