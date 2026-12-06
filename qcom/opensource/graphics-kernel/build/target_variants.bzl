@@ -23,7 +23,6 @@ gki_targets = [
     "anorak",
     "autoghgvm",
     "autogvm",
-    "blair",
     "neo-la",
     "niobe",
     "pitti",
@@ -39,6 +38,7 @@ gki_variants = [
 
 gki_perf_targets = [
     # keep sorted
+    "blair",
     "cliffs",
     "gen3auto",
     "pineapple",

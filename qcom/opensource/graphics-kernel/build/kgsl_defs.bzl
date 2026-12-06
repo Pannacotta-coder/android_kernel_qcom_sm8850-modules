@@ -117,6 +117,7 @@ def external_deps(target, variant):
         "art",
         "bengal",
         "bengal-le",
+        "blair",
         "chora",
         "malabar",
         "shikra"
