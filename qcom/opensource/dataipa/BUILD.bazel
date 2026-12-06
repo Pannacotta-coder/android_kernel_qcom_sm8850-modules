@@ -1,4 +1,5 @@
 load(":define_modules.bzl", "define_target_modules")
+load(":build/blair.bzl", "define_blair")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
 
 package(
@@ -108,4 +109,14 @@ genrule(
     cmd = "cat $(SRCS) | sed -e 's/^export //g' > $@",
 )
 
+genrule(
+    name = "blair_perf_defconfig",
+    srcs = [
+        "config/blair_GKI.conf",
+    ],
+    outs = ["blair_perf_defconfig.conf"],
+    cmd = "cat $(SRCS) | sed -e 's/^export //g' > $@",
+)
+
 define_target_modules()
+define_blair()

@@ -21,6 +21,13 @@ la_variants = [
     "perf",
 ]
 
+# blair (SM6375) is registered separately (see build/blair.bzl): it is not a
+# generic LA target here because it only has a "perf" base kernel in
+# //vendor/qcom/sm8850 and needs its own defconfig (config/blair_GKI.conf).
+blair_variants = [
+    "perf",
+]
+
 le_targets = [
     # keep sorted
     "sun-allyes",
@@ -56,6 +63,9 @@ def get_all_la_variants():
 
 def get_all_le_variants():
     return [(t, v) for t in le_targets for v in le_variants]
+
+def get_blair_variants():
+    return [("blair", v) for v in blair_variants]
 
 def get_all_vm_variants():
     return [(t, v) for t in vm_targets for v in vm_variants]

@@ -14,6 +14,8 @@ def define_modules(target, variant):
 
     #The below will take care of the defconfig
     include_defconfig = ":{}_defconfig".format(variant)
+    if target == "blair":
+        include_defconfig = ":blair_{}_defconfig".format(variant)
 
     mod_list = []
 
@@ -32,6 +34,10 @@ def define_modules(target, variant):
              modules_label("qcom/opensource/synx-kernel:synx_headers"),
              modules_label("qcom/opensource/synx-kernel:{}_modules".format(kernel_build_variant)),
             ])
+    elif target == "blair":
+            # datarmnet-ext/mem has no blair target in this tree, so IPA uses
+            # only its in-driver memory pool (no CONFIG_IPA_RMNET_MEM).
+            pass
     else:
              ipam_deps_list.append(
               modules_label("qcom/opensource/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant)),
