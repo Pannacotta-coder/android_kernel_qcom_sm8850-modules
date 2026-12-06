@@ -2,7 +2,7 @@ load(":repo_paths.bzl", "modules_label", "soc_label")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
-load(":target_variants.bzl", "get_all_variants", "targets", "get_16k_mtv")
+load(":target_variants.bzl", "get_all_variants", "get_blair_variants", "targets", "get_16k_mtv")
 
 _default_module_enablement_list = [
     "cnss_nl",
@@ -395,7 +395,7 @@ def _define_modules_for_target_variant(target, variant):
 def define_modules():
     for module, target, variant in get_16k_mtv():
         define_16k_aliases(module, target, variant)
-    for (t, v) in get_all_variants():
+    for (t, v) in get_all_variants() + get_blair_variants():
         print("v=", v)
         if t in _cnss2_enabled_target or t in _icnss2_enabled_target:
             _define_modules_for_target_variant(t, v)

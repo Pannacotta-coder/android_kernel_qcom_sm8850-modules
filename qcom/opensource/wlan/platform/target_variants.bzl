@@ -25,6 +25,13 @@ target_16k = [
     "art16k",
 ]
 
+# blair (SM6375) is registered separately: //vendor/qcom/sm8850 only has a
+# blair_perf base kernel (there is no blair_gki_base_kernel), so only the perf
+# variant is defined, like dataipa's build/blair.bzl.
+blair_variants = [
+    "perf",
+]
+
 la_variants = [
     # keep sorted
     "consolidate",
@@ -97,6 +104,9 @@ def get_16k_mtv():
 
 def get_16k_tv():
     return [(t, v) for t in target_16k for v in la_variants]
+
+def get_blair_variants():
+    return [("blair", v) for v in blair_variants]
 
 def get_all_la_variants():
     return [(t, v) for t in targets for v in la_variants]

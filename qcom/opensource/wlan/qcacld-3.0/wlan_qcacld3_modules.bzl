@@ -1,6 +1,6 @@
 load(":repo_paths.bzl", "modules_label", "soc_label")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
-load(":target_variants.bzl", "get_all_variants")
+load(":target_variants.bzl", "get_all_variants", "get_blair_variants")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
 
@@ -69,6 +69,9 @@ _target_chipset_map = {
         "qca6490",
         "qca6490_cnss2",
         "kiwi-v2",
+    ],
+    "blair": [
+        "qca6750",
     ],
     "hamoa": [
         "kiwi-v2",
@@ -2882,7 +2885,7 @@ def define_dist(target, variant, chipsets):
         )
 
 def define_modules():
-    for (t, v) in get_all_variants():
+    for (t, v) in get_all_variants() + get_blair_variants():
         chipsets = _target_chipset_map.get(t)
         if chipsets:
             for c in chipsets:

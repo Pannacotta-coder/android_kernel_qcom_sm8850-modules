@@ -16,6 +16,11 @@ targets = [
     "glymur",
 ]
 
+# blair (SM6375) only has a blair_perf base kernel in //vendor/qcom/sm8850.
+blair_variants = [
+    "perf",
+]
+
 la_variants = [
     # keep sorted
     "consolidate",
@@ -68,6 +73,9 @@ vm_variants = [
     "debug-defconfig",
     "defconfig",
 ]
+
+def get_blair_variants():
+    return [("blair", v) for v in blair_variants]
 
 def get_all_la_variants():
     return [(t, v) for t in targets for v in la_variants]
