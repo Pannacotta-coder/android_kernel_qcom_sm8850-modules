@@ -17,6 +17,11 @@ define_modules("blair", "consolidate")
 
 define_modules("blair", "gki")
 
+# blair_perf is the variant used by the 6.12 blair target (blair_perf_base_kernel).
+# Same as the audio-kernel fix (commit 80585f895e): the "gki" rules have no
+# blair_gki_base_kernel, so the DDK rules for blair_perf must be spelled here.
+define_modules("blair", "perf")
+
 define_modules("sun", "consolidate")
 
 define_modules("sun", "perf")
