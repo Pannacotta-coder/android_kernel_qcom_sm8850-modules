@@ -220,6 +220,7 @@ audio_modules.register(
     deps = [":%b_spf_core_dlkm",
             ":%b_audio_prm_dlkm",
             ":%b_wcd_core_dlkm",
+            ":%b_bolero_cdc_dlkm",
             ":%b_lpass_cdc_dlkm",
             ":%b_wcd939x_dlkm",
             ":%b_lpass_cdc_rx_macro_dlkm",
@@ -423,24 +424,38 @@ audio_modules.register(
         "bolero-cdc-tables.c",
         "bolero-clk-rsc.c",
     ],
+    deps = [":%b_spf_core_dlkm",
+            ":%b_snd_event_dlkm"]
 )
 audio_modules.register(
     name = "va_macro_dlkm",
     path = ASOC_CODECS_BOLERO_PATH,
     config_option = "CONFIG_VA_MACRO",
-    srcs = ["va-macro.c"]
+    srcs = ["va-macro.c"],
+    deps = [":%b_bolero_cdc_dlkm",
+            ":%b_wcd_core_dlkm",
+            ":%b_spf_core_dlkm",
+            ":%b_swr_ctrl_dlkm"]
 )
 audio_modules.register(
     name = "rx_macro_dlkm",
     path = ASOC_CODECS_BOLERO_PATH,
     config_option = "CONFIG_RX_MACRO",
-    srcs = ["rx-macro.c"]
+    srcs = ["rx-macro.c"],
+    deps = [":%b_bolero_cdc_dlkm",
+            ":%b_wcd_core_dlkm",
+            ":%b_spf_core_dlkm",
+            ":%b_swr_ctrl_dlkm"]
 )
 audio_modules.register(
     name = "tx_macro_dlkm",
     path = ASOC_CODECS_BOLERO_PATH,
     config_option = "CONFIG_TX_MACRO",
-    srcs = ["tx-macro.c"]
+    srcs = ["tx-macro.c"],
+    deps = [":%b_bolero_cdc_dlkm",
+            ":%b_wcd_core_dlkm",
+            ":%b_spf_core_dlkm",
+            ":%b_swr_ctrl_dlkm"]
 )
 # >>>> WSA881X-ANALOG MODULE <<<<
 audio_modules.register(

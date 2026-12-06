@@ -4,7 +4,7 @@ load(":module_mgr.bzl", "define_target_modules")
 def define_blair():
     define_target_modules(
         target = "blair",
-        variants = ["consolidate", "gki"],
+        variants = ["consolidate", "gki", "perf"],
         registry = audio_modules,
         modules = [
             "q6_dlkm",
@@ -34,6 +34,16 @@ def define_blair():
             "wcd937x_slave_dlkm",
             "wcd938x_dlkm",
             "wcd938x_slave_dlkm",
+            # machine_dlkm lists these as deps unconditionally (same set as
+            # canoe/cliffs); they are unused at runtime on ctwo.
+            "lpass_cdc_dlkm",
+            "lpass_cdc_rx_macro_dlkm",
+            "wcd939x_dlkm",
+            "wcd939x_slave_dlkm",
+            "wsa883x_dlkm",
+            "wsa884x_dlkm",
+            "wcd9378_dlkm",
+            "sdca_registers_dlkm",
         ],
         config_options = [
             "CONFIG_SND_SOC_HOLI",
