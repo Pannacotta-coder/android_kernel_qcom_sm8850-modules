@@ -24,6 +24,28 @@ dependency_config = [
 ]
 
 project_configs = {
+    # blair (SM6375) is the holi/bengal camera architecture: camss top +
+    # TFE/CSID530 + OPE + CCI/CSIPHY v1.2.1.  Its stock blaircamera.conf
+    # enables exactly ISP + OPE + TFE + SENSOR, so ICP (IPE/BPS) and JPEG
+    # are disabled here on top of common_configs.
+    "blair": [
+        "CONFIG_SPECTRA_ISP=y",
+        "CONFIG_SPECTRA_OPE=y",
+        "CONFIG_SPECTRA_TFE=y",
+        "CONFIG_SPECTRA_SENSOR=y",
+        "CONFIG_SPECTRA_ICP=n",
+        "CONFIG_SPECTRA_JPEG=n",
+        # blair has no qcom,cam-cx-ipeak DT property; the base blair_perf
+        # config builds cx_ipeak.ko but camera must not reference its
+        # symbols or modpost fails (and the vote would never be taken).
+        "CONFIG_QCOM_CX_IPEAK=n",
+        "CONFIG_INTERCONNECT_QCOM=y",
+        "CONFIG_SPECTRA_SECURE_SCM_API=y",
+        "CONFIG_SPECTRA_GET_IOMMU_FAULT_IDS=y",
+        "CONFIG_SPECTRA_DMA_MAP_ATTRS=y",
+        "CONFIG_SPECTRA_DMABUF_GET_FLAGS=y",
+        "CONFIG_SPECTRA_SOC_QCOM_SOCINFO=y",
+    ],
     "pineapple": dependency_config + [
         "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
     ],

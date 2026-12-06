@@ -710,7 +710,7 @@ static void cam_ope_dump_req_data(struct cam_ope_request *ope_req)
 {
 	struct cam_ope_hang_dump *dump;
 	struct cam_packet *packet =
-		(struct cam_packet *)ope_req->hang_data.packet;
+		(struct cam_packet *)ope_req->hang_data.req;
 
 	if (!ope_req->ope_debug_buf.cpu_addr ||
 		ope_req->ope_debug_buf.len < sizeof(struct cam_ope_hang_dump) ||
@@ -766,6 +766,7 @@ static int32_t cam_ope_process_request_timer(void *priv, void *data)
 	int i = 0;
 	int device_share_ratio = 1;
 	int path_index;
+	int rc = 0;
 	struct cam_worker_wrapper_taskdata_args task;
 	struct ope_msg_work_data *task_data;
 
@@ -3537,7 +3538,7 @@ static int cam_ope_mgr_prepare_hw_update(void *hw_priv,
 	}
 
 	ope_req->cdm_cmd->genirq_buff             = &ope_req->genirq_buff_info;
-	ope_req->hang_data.packet                 = packet;
+	ope_req->hang_data.req                    = packet;
 	prepare_args->num_hw_update_entries       = 1;
 	prepare_args->hw_update_entries[0].addr   = (uintptr_t)ope_req->cdm_cmd;
 	prepare_args->priv                        = ope_req;
@@ -3760,7 +3761,7 @@ static int cam_ope_mgr_hw_open_u(void *hw_priv, void *fw_download_args)
 	return rc;
 }
 
-static cam_ope_mgr_hw_close_u(void *hw_priv, void *hw_close_args)
+static int cam_ope_mgr_hw_close_u(void *hw_priv, void *hw_close_args)
 {
 	struct cam_ope_hw_mgr *hw_mgr;
 	int rc = 0;

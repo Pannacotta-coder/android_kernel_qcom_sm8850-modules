@@ -146,6 +146,7 @@ static int cam_tfe_mgr_handle_reg_dump(struct cam_tfe_hw_mgr_ctx *ctx,
 	int rc = -EINVAL, i;
 	uintptr_t cpu_addr = 0;
 	size_t    buf_size = 0;
+	struct cam_hw_soc_skip_dump_args skip_dump_args = {0};
 
 	if (!num_reg_dump_buf || !reg_dump_buf_desc) {
 		CAM_DBG(CAM_ISP,
@@ -193,6 +194,7 @@ static int cam_tfe_mgr_handle_reg_dump(struct cam_tfe_hw_mgr_ctx *ctx,
 				ctx->applied_req_id,
 				cam_tfe_mgr_regspace_data_cb,
 				soc_dump_args,
+				&skip_dump_args,
 				user_triggered_dump, cpu_addr, buf_size);
 			if (rc) {
 				CAM_ERR(CAM_ISP,
@@ -1795,7 +1797,7 @@ void cam_tfe_cam_cdm_callback(uint32_t handle, void *userdata,
 			if (rc) {
 				CAM_ERR_RATE_LIMIT(CAM_ISP, "Failed to get mem_hdl:0x%x, rc=%d",
 					ctx->last_submit_bl_cmd.cmd[i].mem_handle, rc);
-				return rc;
+				return;
 			}
 			if (((size_t)ctx->last_submit_bl_cmd.cmd[i].offset >= len) ||
 				((size_t)ctx->last_submit_bl_cmd.cmd[i].input_len) >
@@ -1804,7 +1806,7 @@ void cam_tfe_cam_cdm_callback(uint32_t handle, void *userdata,
 					len, ctx->last_submit_bl_cmd.cmd[i].input_len,
 					ctx->last_submit_bl_cmd.cmd[i].offset);
 				cam_mem_put_cpu_buf(ctx->last_submit_bl_cmd.cmd[i].mem_handle);
-				return -EINVAL;
+				return;
 			}
 
 			buf_start = (uint32_t *)((uint8_t *) buf_addr +
@@ -3273,7 +3275,7 @@ static int cam_tfe_mgr_stop_hw(void *hw_mgr_priv, void *stop_hw_args)
 	ctx->last_submit_bl_cmd.bl_count = 0;
 	ctx->packet = NULL;
 end:
-	if (!stop_isp.is_internal_stop && !ctx->skip_reg_dump_buf_put) {
+	if (!stop_isp->is_internal_stop && !ctx->skip_reg_dump_buf_put) {
 		for (i = 0; i < ctx->num_reg_dump_buf; i++)
 			cam_mem_put_cpu_buf(ctx->reg_dump_buf_desc[i].mem_handle);
 		ctx->num_reg_dump_buf = 0;
@@ -4978,14 +4980,13 @@ static int cam_tfe_mgr_cmd_get_last_consumed_addr(
 	uint32_t                      res_id_out;
 	struct cam_isp_resource_node *res;
 	struct cam_isp_hw_mgr_res     *hw_mgr_res;
-	struct list_head              *res_list_isp_src;
 
 	res_id_out = done->resource_handle & 0xFF;
 
 	if (res_id_out >= CAM_TFE_HW_OUT_RES_MAX) {
 		CAM_ERR(CAM_ISP, "Invalid out resource id :%x",
-			res_id);
-		return;
+			res_id_out);
+		return rc;
 	}
 
 	hw_mgr_res =
@@ -5149,7 +5150,7 @@ static void cam_tfe_mgr_dump_pf_data(
 		goto outportlog;
 
 	if (!cam_smmu_is_fault_ids_valid(pf_cmd_args->pf_args->pf_smmu_info))
-		goto pf_dump;
+		goto pfdump;
 
 	for (i = 0; i < CAM_TFE_HW_NUM_MAX; i++) {
 		if (!g_tfe_hw_mgr.tfe_devices[i])
@@ -5309,9 +5310,9 @@ static int cam_tfe_mgr_cmd(void *hw_mgr_priv, void *cmd_args)
 			break;
 		case CAM_ISP_HW_MGR_CMD_CTX_TYPE:
 			if (ctx->is_rdi_only_context)
-				isp_hw_cmd_args->u.ctx_type = CAM_ISP_CTX_RDI;
+				isp_hw_cmd_args->u.ctx_info.type = CAM_ISP_CTX_RDI;
 			else
-				isp_hw_cmd_args->u.ctx_type = CAM_ISP_CTX_PIX;
+				isp_hw_cmd_args->u.ctx_info.type = CAM_ISP_CTX_PIX;
 			break;
 		case CAM_ISP_HW_MGR_GET_PACKET_OPCODE:
 			packet = (struct cam_packet *)

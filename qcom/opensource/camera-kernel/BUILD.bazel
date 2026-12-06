@@ -186,6 +186,10 @@ config_setting(
     name = "chora",
     flag_values = {":project_name": "chora"},
 )
+config_setting(
+    name = "blair",
+    flag_values = {":project_name": "blair"},
+)
 
 filegroup(
     name = "dt_binding_headers",

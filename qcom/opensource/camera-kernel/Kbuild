@@ -71,6 +71,11 @@ include $(CAMERA_KERNEL_ROOT)/config/holi.mk
 CONFIG_CAMERA_FLAG_FOUND := y
 endif
 
+ifeq ($(CONFIG_ARCH_BLAIR), y)
+include $(CAMERA_KERNEL_ROOT)/config/blair.mk
+CONFIG_CAMERA_FLAG_FOUND := y
+endif
+
 ifeq ($(CONFIG_ARCH_HOLI), y)
 include $(CAMERA_KERNEL_ROOT)/config/holi.mk
 CONFIG_CAMERA_FLAG_FOUND := y

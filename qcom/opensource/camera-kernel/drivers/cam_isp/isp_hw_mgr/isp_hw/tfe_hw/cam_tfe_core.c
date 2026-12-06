@@ -46,7 +46,7 @@ struct cam_tfe_top_priv {
 	struct cam_axi_vote            req_axi_vote[CAM_TFE_TOP_IN_PORT_MAX];
 	unsigned long                  req_clk_rate[CAM_TFE_TOP_IN_PORT_MAX];
 	struct cam_axi_vote            last_vote[CAM_TFE_TOP_IN_PORT_MAX *
-					CAM_TFE_DELAY_BW_REDUCTION_FRAMES];
+					CAM_TFE_DELAY_BW_REDUCTION_NUM_FRAMES];
 	uint32_t                       last_counter;
 	uint64_t                       total_bw_applied;
 	enum cam_tfe_bw_control_action axi_vote_control[CAM_TFE_TOP_IN_PORT_MAX];

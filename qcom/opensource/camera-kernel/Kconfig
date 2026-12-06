@@ -6,6 +6,21 @@ config SPECTRA_ISP
 	  This will enable camera ISP driver to handle IFE driver.
 	  Core camera driver to handle VFE HW.
 
+config SPECTRA_TFE
+	bool "enable camera TFE module"
+	help
+	  This is enabling camera TFE (Thin Front End) module.
+	  TFE/CSID530 driver files are included.  This is the ISP front
+	  end used by the holi/bengal/blair camera architecture, on top
+	  of the common SPECTRA_ISP module.
+
+config SPECTRA_OPE
+	bool "enable camera OPE module"
+	help
+	  This is enabling camera OPE (Offline Processing Engine) module.
+	  OPE driver files are included.  OPE is used by the
+	  holi/bengal/blair camera architecture.
+
 config SPECTRA_ICP
 	bool "enable camera ICP module"
 	help

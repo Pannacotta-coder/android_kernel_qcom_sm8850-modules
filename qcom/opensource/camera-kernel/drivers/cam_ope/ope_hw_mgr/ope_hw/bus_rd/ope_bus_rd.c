@@ -311,8 +311,8 @@ static uint32_t *cam_ope_bus_rd_update(struct ope_hw *ope_hw_info,
 			idx = io_port_cdm->num_s_cmd_bufs[l];
 			if (idx >= MAX_RD_CLIENTS) {
 				CAM_ERR(CAM_OPE,
-					"OOB: num_s_cmd_bufs[%d]=%d >= MAX_RD_CLIENTS=%d,
-					batch:%d io_idx:%d plane:%d",
+					"OOB: num_s_cmd_bufs[%d]=%d >= MAX_RD_CLIENTS=%d, "
+					"batch:%d io_idx:%d plane:%d",
 					l, idx, MAX_RD_CLIENTS, batch_idx, io_idx, k);
 				return NULL;
 			}
@@ -595,7 +595,7 @@ static int cam_ope_bus_rd_prepare(struct ope_hw *ope_hw_info,
 	if ((size * 4) > avaliable_size) {
 		CAM_ERR(CAM_OPE, "buf size:%d is not sufficient, expected: %d",
 			avaliable_size, size * 4);
-		return NULL;
+		return -EINVAL;
 	}
 
 	write_len = (count + header_size) * sizeof(uint32_t);

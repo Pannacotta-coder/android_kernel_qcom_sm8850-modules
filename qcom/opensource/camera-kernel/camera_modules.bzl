@@ -168,6 +168,36 @@ def _define_module(target, variant):
                     "drivers/cam_isp/cam_isp_context.c",
                 ],
             },
+            "CONFIG_SPECTRA_TFE": {
+                True: [
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/ppi_hw/cam_csid_ppi_core.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/ppi_hw/cam_csid_ppi_dev.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/ppi_hw/cam_csid_ppi100.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw/cam_tfe_soc.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw/cam_tfe_dev.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw/cam_tfe_core.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw/cam_tfe_bus.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_hw/cam_tfe.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_csid_hw/cam_tfe_csid_dev.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_csid_hw/cam_tfe_csid_soc.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_csid_hw/cam_tfe_csid_core.c",
+                    "drivers/cam_isp/isp_hw_mgr/isp_hw/tfe_csid_hw/cam_tfe_csid.c",
+                    "drivers/cam_isp/isp_hw_mgr/cam_tfe_hw_mgr.c",
+                ],
+            },
+            "CONFIG_SPECTRA_OPE": {
+                True: [
+                    "drivers/cam_ope/cam_ope_subdev.c",
+                    "drivers/cam_ope/cam_ope_context.c",
+                    "drivers/cam_ope/ope_hw_mgr/cam_ope_hw_mgr.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/ope_dev.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/ope_soc.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/ope_core.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/top/ope_top.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/bus_rd/ope_bus_rd.c",
+                    "drivers/cam_ope/ope_hw_mgr/ope_hw/bus_wr/ope_bus_wr.c",
+                ],
+            },
             "CONFIG_SPECTRA_ICP": {
                 True: [
                     "drivers/cam_icp/icp_hw/icp_hw_mgr/cam_icp_hw_mgr.c",
