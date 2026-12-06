@@ -195,7 +195,10 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
             "CONFIG_MSM_VIDC_{}".format(target.upper()),
             ]
         modules = [m for m in modules if m != "video"]
-    elif target == "malabar":
+    elif target in [ "blair", "malabar" ]:
+        # blair (SM6375/holi) reuses the ar50lt (AR50 Lite) variant, same as
+        # malabar.  Keep the option set minimal: no MMRM/RAVELIN/SYNX until the
+        # corresponding blair modules exist.
         dist_target_name = "{}_video_driver_modules_dist".format(kernel_build)
         print("dist_target_name: " + dist_target_name)
         config_options = [

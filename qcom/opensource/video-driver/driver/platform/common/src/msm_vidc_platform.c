@@ -80,6 +80,10 @@
 #include "msm_vidc_malabar.h"
 #include "msm_vidc_ar50lt.h"
 #endif
+#if defined(CONFIG_MSM_VIDC_BLAIR)
+#include "msm_vidc_blair.h"
+#include "msm_vidc_ar50lt.h"
+#endif
 #if defined(CONFIG_MSM_VIDC_SHIKRA)
 #include "msm_vidc_shikra.h"
 #include "msm_vidc_ar50lt.h"
@@ -470,6 +474,20 @@ static const struct msm_vidc_compat_handle compat_handle[] = {
 		.compat                     = "qcom,malabar-vidc",
 		.get_platform_data          = msm_vidc_get_platform_data_malabar,
 		.init_platform              = msm_vidc_init_platform_malabar,
+		.init_vpu                   = msm_vidc_init_ar50lt,
+	},
+#endif
+#if defined(CONFIG_MSM_VIDC_BLAIR)
+	{
+		.compat                     = "qcom,msm-vidc-blair",
+		.get_platform_data          = msm_vidc_get_platform_data_blair,
+		.init_platform              = msm_vidc_init_platform_blair,
+		.init_vpu                   = msm_vidc_init_ar50lt,
+	},
+	{
+		.compat                     = "qcom,msm-vidc-ar50lt",
+		.get_platform_data          = msm_vidc_get_platform_data_blair,
+		.init_platform              = msm_vidc_init_platform_blair,
 		.init_vpu                   = msm_vidc_init_ar50lt,
 	},
 #endif
