@@ -2168,20 +2168,24 @@ static const struct clk_table blair_clk_table[] = {
 	{ "core0_bus_clk",   GCC_VCODEC0_AXI_CLK,             0},
 	{ "throttle_clk",    GCC_VIDEO_THROTTLE_CORE_CLK,     0},
 	{ "video_clk_src",   GCC_VIDEO_VENUS_CLK_SRC,         1,
-	 (u64[]) {420000000, 384000000, 365000000, 240000000, 133330000}, 5},
+	 (u64[]) {384000000, 300000000, 240000000, 133000000}, 4},
 };
 
-/* name, start, size, secure, dma_coherant, region, dma_mask */
+/*
+ * name, start, size, secure, dma_coherant, region, dma_mask
+ * Ranges = Motorola 6.1 blair DT (virtual-addr-pool / qcom,iommu-dma-addr-pool):
+ * cb-ns.start is the CP size passed to TZ (6.1 __protect_cp_mem: 0x70800000).
+ */
 const struct context_bank_table blair_context_bank_table[] = {
-	{"qcom,vidc,cb-ns",             0x25800000, 0xba800000, 0, 0,
+	{"qcom,vidc,cb-ns",             0x70800000, 0x6f800000, 0, 0,
 		MSM_VIDC_NON_SECURE |
 		MSM_VIDC_NON_SECURE_PIXEL |
 		MSM_VIDC_NON_SECURE_BITSTREAM, 0 },
 	{"qcom,vidc,cb-sec-non-pxl",    0x01000000, 0x24800000, 1, 0,
 		MSM_VIDC_SECURE_NONPIXEL,      0 },
-	{"qcom,vidc,cb-sec-bitstream",  0x00500000, 0xdfb00000, 1, 0,
+	{"qcom,vidc,cb-sec-bitstream",  0x4b000000, 0x25800000, 1, 0,
 		MSM_VIDC_SECURE_BITSTREAM,     0 },
-	{"qcom,vidc,cb-sec-pxl",        0x00500000, 0xdfb00000, 1, 0,
+	{"qcom,vidc,cb-sec-pxl",        0x25800000, 0x25800000, 1, 0,
 		MSM_VIDC_SECURE_PIXEL,         0 },
 };
 
@@ -2285,7 +2289,7 @@ static const struct msm_vidc_platform_data blair_data = {
 	.reg_prst_tbl = blair_reg_preset_table,
 	.reg_prst_tbl_size = ARRAY_SIZE(blair_reg_preset_table),
 	.clock_source_scaling_ratio = 1,
-	.fwname = "venus_5mb_v6_rsa",
+	.fwname = "venus_ecdsa",
 	.pas_id = 9,
 	.supports_mmrm = 0,
 
