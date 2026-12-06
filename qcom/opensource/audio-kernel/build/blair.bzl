@@ -30,6 +30,9 @@ def define_blair():
             "tx_macro_dlkm",
             "rx_macro_dlkm",
             "wsa881x_analog_dlkm",
+            # malmo speaker amps (foursemi,fs16xx); its config_option
+            # CONFIG_SND_SOC_FS1815 also enables the holi.c hook below.
+            "fs1815_dlkm",
             "wcd937x_dlkm",
             "wcd937x_slave_dlkm",
             "wcd938x_dlkm",

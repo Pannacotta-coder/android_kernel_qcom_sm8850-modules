@@ -56,3 +56,6 @@ ddk_headers(
         ":rmnet_wlan_uapi_include_headers",
     ],
 )
+
+# blair (SM6375): rmnet data path for the malmo modem (stock loads these)
+define_wlan("blair", "perf")

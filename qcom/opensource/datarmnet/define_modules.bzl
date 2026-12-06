@@ -13,6 +13,16 @@ def define_rmnet_ctl_module(target, variant):
 
     kernel_build = soc_label("{}_base_kernel".format(kernel_build_variant))
 
+    # RMNET_LA_PLATFORM is a datarmnet Kconfig symbol, so it does not make it
+    # into the kernel .config that DDK modules inherit.  Without it
+    # rmnet_ctl.h falls back to static inline stubs and rmnet_ctl_client.c,
+    # which defines the real client API, fails to build; rmnet_core would
+    # also call the stubs instead of the ctl endpoint.  blair is an LA
+    # platform, so define it explicitly for it (proposal 026 build fix).
+    ctl_local_defines = []
+    if target == "blair":
+        ctl_local_defines.append("CONFIG_RMNET_LA_PLATFORM")
+
     ddk_module(
         name = "{}_rmnet_ctl".format(kernel_build_variant),
         out = "rmnet_ctl.ko",
@@ -68,8 +78,18 @@ def define_rmnet_ctl_module(target, variant):
 		    "core/rmnet_ctl_client.c",
 		 ],
              },
+            # blair (SM6375): the ctl endpoint helpers live in
+            # rmnet_ctl_client.c, which is otherwise only compiled for the
+            # LA targets above.  Without it rmnet_ctl.ko has undefined
+            # rmnet_ctl_endpoint_{setdev,post} (proposal 026 build fix).
+            "CONFIG_ARCH_BLAIR": {
+                True: [
+                    "core/rmnet_ctl_client.c",
+                ],
+            },
         },
         kernel_build = kernel_build,
+        local_defines = ctl_local_defines,
         deps = deps_ctl + [
             modules_label("qcom/opensource/dataipa:{}_ipam".format(kernel_build_variant)),
             modules_label("qcom/opensource/dataipa:include_headers"),
@@ -121,6 +141,10 @@ def define_rmnet_core_module(target, variant):
     ]
 
     rmnet_local_defines = ["RMNET_TRACE_INCLUDE_PATH={}/core".format(include_base)]
+    if target == "blair":
+        # Same Kconfig inheritance issue as rmnet_ctl: rmnet_qmap/rmnet_vnd
+        # must link against the real rmnet_ctl client API, not the stubs.
+        rmnet_local_defines.append("CONFIG_RMNET_LA_PLATFORM")
     if target == "shikra":
         rmnet_local_defines += ["TRANSPORT_RMNET_BAM"]
 

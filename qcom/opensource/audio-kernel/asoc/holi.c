@@ -44,6 +44,17 @@
 #include "msm_holi_dailink.h"
 
 #define DRV_NAME "holi-asoc-snd"
+
+#ifdef CONFIG_SND_SOC_FS1815
+/*
+ * FourSemi speaker amps (fs1815_dlkm).  The 6.1 holi.c called this
+ * directly, which made machine_dlkm depend on fs1815_dlkm.  Here it is
+ * resolved with symbol_get() so machine_dlkm keeps no link dependency
+ * (audio_modules.bzl deps are shared by every target).  It returns void
+ * (the 6.1 "extern int" prototype was wrong).
+ */
+extern void fsm_add_codec_controls(struct snd_soc_component *codec);
+#endif
 #define __CHIPSET__ "HOLI "
 #define MSM_DAILINK_NAME(name) (__CHIPSET__#name)
 
@@ -1320,6 +1331,21 @@ static int msm_rx_tx_codec_init(struct snd_soc_pcm_runtime *rtd)
 	pr_err("%s:: bolero comp lookup done\n", __func__);
 
 	dapm = snd_soc_component_get_dapm(bolero_component);
+
+#ifdef CONFIG_SND_SOC_FS1815
+	{
+		void (*fsm_add_ctls)(struct snd_soc_component *) =
+			symbol_get(fsm_add_codec_controls);
+
+		/* keep the reference: the kcontrols live in fs1815_dlkm */
+		if (fsm_add_ctls)
+			fsm_add_ctls(bolero_component);
+		else
+			pr_err("%s: fs1815_dlkm not loaded, no speaker amp controls\n",
+			       __func__);
+	}
+#endif
+
 	snd_soc_dapm_new_controls(dapm, msm_int_dapm_widgets,
 		ARRAY_SIZE(msm_int_dapm_widgets));
 	pr_err("%s:: dapm new controls msm_int_dapm_widgets \n", __func__);
@@ -1814,7 +1840,12 @@ static void __exit msm_asoc_machine_exit(void)
 module_exit(msm_asoc_machine_exit);
 
 
+#ifdef CONFIG_SND_SOC_FS1815
+/* one softdep line: depmod keeps a single "softdep" entry per module */
+MODULE_SOFTDEP("pre: bt_fm_slim fs1815_dlkm");
+#else
 MODULE_SOFTDEP("pre: bt_fm_slim");
+#endif
 MODULE_DESCRIPTION("ALSA SoC msm");
 MODULE_LICENSE("GPL v2");
 MODULE_ALIAS("platform:" DRV_NAME);

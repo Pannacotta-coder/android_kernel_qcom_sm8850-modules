@@ -25,6 +25,10 @@ def define_modules(target, variant):
     if target == "bengal":
         copts.append("-DNFC_CLK_REQ_GPIO_WAKEUP")
 
+    # blair (SM6375, holi) is bengal-class and its DT has qcom,sn-clkreq
+    if target == "blair":
+        copts.append("-DNFC_CLK_REQ_GPIO_WAKEUP")
+
     if target == "waipio":
         copts.append("-DNFC_CLK_REQ_GPIO_WAKEUP")
 

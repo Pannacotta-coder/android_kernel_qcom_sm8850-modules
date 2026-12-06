@@ -48,3 +48,6 @@ ddk_headers(
     ]),
     includes = ["."],
 )
+
+# blair (SM6375): rmnet data path for the malmo modem (stock loads these)
+define_mem("blair", "perf")

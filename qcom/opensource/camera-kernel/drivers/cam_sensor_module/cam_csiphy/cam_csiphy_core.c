@@ -1096,7 +1096,9 @@ static int __cam_csiphy_parse_lane_info_cmd_buf(
 		return -EINVAL;
 	}
 
-	csiphy_dev->preamble_enable = preamble_en;
+	/* no BIST/preamble tables for some PHYs (e.g. v1.2.1) */
+	csiphy_dev->preamble_enable =
+		csiphy_dev->ctrl_reg->csiphy_bist_reg ? preamble_en : 0;
 	lane_assign = csiphy_dev->csiphy_info[index].lane_assign;
 	lane_cnt = csiphy_dev->csiphy_info[index].lane_cnt;
 
@@ -3315,7 +3317,9 @@ int32_t cam_csiphy_core_cfg(void *phy_dev,
 			goto cpas_stop;
 		}
 
-		if (cam_common_read_poll_timeout(csiphybase +
+		/* CSIPHY v1.2.1 has no REFGEN status (the 6.1 driver never polled it) */
+		if (csiphy_dev->hw_version != CSIPHY_VERSION_V121 &&
+			cam_common_read_poll_timeout(csiphybase +
 			status_reg_ptr->refgen_status_offset,
 			CSIPHY_POLL_DELAY_US, CSIPHY_POLL_TIMEOUT_US,
 			CSPIHY_REFGEN_STATUS_BIT, CSPIHY_REFGEN_STATUS_BIT, &refgen_status)) {

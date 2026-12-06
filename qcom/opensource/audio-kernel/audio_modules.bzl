@@ -457,6 +457,20 @@ audio_modules.register(
             ":%b_spf_core_dlkm",
             ":%b_swr_ctrl_dlkm"]
 )
+# >>>> FS1815 (FourSemi FS16xx/FS1815 speaker amp, Motorola malmo) <<<<
+audio_modules.register(
+    name = "fs1815_dlkm",
+    path = ASOC_CODECS_PATH + "/fs1815",
+    config_option = "CONFIG_SND_SOC_FS1815",
+    srcs = [
+        "fs1815.c",
+        "fsm_core.c",
+        "fsm_firmware.c",
+        "fsm_i2c.c",
+        "fsm_misc.c",
+    ],
+)
+
 # >>>> WSA881X-ANALOG MODULE <<<<
 audio_modules.register(
     name = "wsa881x_analog_dlkm",

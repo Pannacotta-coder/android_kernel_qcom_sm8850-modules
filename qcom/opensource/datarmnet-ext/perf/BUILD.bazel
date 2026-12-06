@@ -50,3 +50,6 @@ ddk_headers(
         ":rmnet_perf_uapi_include_headers",
     ],
 )
+
+# blair (SM6375): rmnet data path for the malmo modem (stock loads these)
+define_perf("blair", "perf")

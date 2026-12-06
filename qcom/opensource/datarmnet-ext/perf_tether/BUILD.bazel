@@ -21,3 +21,6 @@ define_perf_tether("malabar", "perf")
 
 define_perf_tether("waipio", "consolidate")
 define_perf_tether("waipio", "perf")
+
+# blair (SM6375): rmnet data path for the malmo modem (stock loads these)
+define_perf_tether("blair", "perf")
